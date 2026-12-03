@@ -1,0 +1,10 @@
+# Test configuration, on top of src/main/resources/application.yaml.
+# PostgreSQL is provided by Testcontainers (TestcontainersConfiguration).
+spring:
+  docker:
+    compose:
+      enabled: false
+
+logging:
+  level:
+    com.barry.budgetmanagement: debug

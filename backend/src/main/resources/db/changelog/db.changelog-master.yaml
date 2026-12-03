@@ -1,0 +1,2 @@
+# Liquibase entry point. Changesets (tables) come with ticket #8.
+databaseChangeLog: []

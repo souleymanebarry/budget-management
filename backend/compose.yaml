@@ -1,0 +1,20 @@
+# PostgreSQL for local development only.
+# Started automatically by spring-boot-docker-compose when the app runs locally.
+services:
+  postgres:
+    image: 'postgres:18-alpine'
+    environment:
+      POSTGRES_DB: budget
+      POSTGRES_USER: budget
+      # Local dev password, can be overridden with the POSTGRES_PASSWORD variable (.env).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-budget-local}
+      # Built-in collation: same text ordering on every image (Alpine, Debian) and OS.
+      POSTGRES_INITDB_ARGS: '--locale-provider=builtin --builtin-locale=C.UTF-8'
+    # Host port 5433 to avoid clashing with a local PostgreSQL on 5432.
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:

@@ -1,3 +1,25 @@
+# Application configuration (production and local run).
+# - Production: connection from SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME and
+#   SPRING_DATASOURCE_PASSWORD (AWS Parameter Store); startup fails without a database.
+# - Local run (IDE or ./mvnw spring-boot:run): PostgreSQL started from compose.yaml by
+#   spring-boot-docker-compose, which is excluded from the production jar.
 spring:
   application:
     name: budget-management
+  jpa:
+    open-in-view: false
+    hibernate:
+      # The schema is managed by Liquibase only.
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  docker:
+    compose:
+      # Keep the local database running between application restarts.
+      lifecycle-management: start-only
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
