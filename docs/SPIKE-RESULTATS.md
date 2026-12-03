@@ -16,7 +16,7 @@
 | 3 | Durée du consentement | ≤ 180 jours | `aspsps`, `auth`, `session` | `maximum_consent_validity`, `valid_until` | annoncé : 180 j · demandé : 180 j · accordé : 180 j (`valid_until` 2027-05-30T14:33:59Z) | ✅ | |
 | 4 | Qualité des libellés + code commerçant | libellés exploitables, MCC rare | `transactions <uid>` | `remittance_information[]`, `merchant_category_code`, `creditor.name` | libellé 128/128, structuré et exploitable · MCC 0/128 · nom contrepartie 0/128 · code opération 0/128 | ⚠️ | catégorisation par règles sur le libellé : faisable (39 libellés distincts) |
 | 5 | IBAN de la contrepartie dans les virements | présent sur une partie des virements | `transactions <uid>` | `creditor_account.iban`, `debtor_account.iban` | 0/128 (sur 90 j, 12 crédits et 116 débits) | ❌ | identifier virements et abonnements par le libellé seulement |
-| 6 | Synchronisations autorisées par jour | environ 4 | `transactions <uid> <J-7>` répété | `calls.log`, 1er `HTTP 429` | aucune limite constatée sur 2 jours : 223 appels `transactions` le 2026-12-01 (222 × 200, 1 × 422 ; dont 219 entre 17h et 18h), 33 × 200 le 2026-12-02 (2 sessions), 0 `HTTP 429` | ✅ | viser quand même ~4 synchros/j et gérer le 429 ; à reconfirmer les jours suivants |
+| 6 | Synchronisations autorisées par jour | environ 4 | `transactions <uid> <J-7>` répété | `calls.log`, 1er `HTTP 429` | aucune limite constatée sur 3 jours : 304 appels `transactions` du 2026-12-01 au 2026-12-03 (303 × 200, 1 × 422) : 223 le 2026-12-01 (dont 219 entre 17h et 18h), 33 le 2026-12-02 (2 sessions), 38 le 2026-12-03 (dont 30 entre 11h et 12h) ; 0 `HTTP 429` | ✅ | viser quand même ~4 synchros/j et gérer le 429 |
 
 Légende du verdict : ✅ conforme · ⚠️ partiel ou contraignant · ❌ bloquant · ⬜ pas encore testé
 
@@ -134,8 +134,8 @@ Relevé `spike quota` du 2026-12-01 (fin de journée) :
 | `balances` | `uid` erroné (commençant par `=`) | 422 × 6 : erreur de saisie de la variable, sans lien avec le quota |
 | `application`, `aspsps`, `auth`, `sessions` | — | 200 × 1, 2, 1, 1 |
 
-- Limite constatée : aucune le 2026-12-01 (1er jour du consentement) : 222 appels `transactions` `200` + 1 `422`, aucun `429` (total définitif). Aucune non plus le 2026-12-02 (2e jour, relevé `spike quota` à 10h) : 33 appels `transactions` `200` (32 ancienne session, 1 nouvelle), 3 `balances` `200`, aucun `429`. Un `POST /sessions` en `422` à 9h (code de retour sans doute déjà utilisé ou expiré), sans lien avec le quota. Les appels sont faits sans en-tête `PSU-IP-Address`, donc traités comme des synchros de fond : la limite DSP2 d'environ 4 accès/jour n'est pas appliquée par La Banque Postale ou par le connecteur (`beta`).
-- Réserves : mesure sur 2 jours seulement, juste après le consentement (période parfois plus souple) ; la banque peut appliquer la limite plus tard sans prévenir. À reconfirmer sur les jours suivants avec quelques appels.
+- Limite constatée : aucune le 2026-12-01 (1er jour du consentement) : 222 appels `transactions` `200` + 1 `422`, aucun `429` (total définitif). Aucune non plus le 2026-12-02 (2e jour, relevé `spike quota` à 10h) : 33 appels `transactions` `200` (32 ancienne session, 1 nouvelle), 3 `balances` `200`, aucun `429`. Un `POST /sessions` en `422` à 9h (code de retour sans doute déjà utilisé ou expiré), sans lien avec le quota. Les appels sont faits sans en-tête `PSU-IP-Address`, donc traités comme des synchros de fond : la limite DSP2 d'environ 4 accès/jour n'est pas appliquée par La Banque Postale ou par le connecteur (`beta`). Aucune non plus le 2026-12-03 (3e jour, relevé `spike quota` à 11h) : 38 appels `transactions` `200` sur l'ancienne session, dont 30 entre 11h et 12h, aucun `429`. L'ancienne session reste utilisable après la création de la nouvelle le 2026-12-02.
+- Réserves : mesure sur 3 jours (2026-12-01 au 2026-12-03), au début du consentement (période parfois plus souple) ; la banque peut appliquer la limite plus tard sans prévenir. L'application gère donc quand même le `429` (attendre la synchro suivante) et alerte si aucune synchro n'a réussi depuis 24 h.
 - Quota séparé pour `balances` : non testé (aucun blocage atteint).
 - Heure de remise à zéro du quota : sans objet tant qu'aucune limite n'est observée.
 
@@ -157,7 +157,7 @@ Conditions du Go (à faire avant de clore la phase 0) :
 
 | Test | Pourquoi | Comment | État |
 |------|----------|---------|------|
-| Quota sur plusieurs jours | confirmer l'absence de limite au-delà des 2 premiers jours | quelques appels `transactions` par jour pendant 2 ou 3 jours, puis `spike quota` | ⬜ (2 jours sans `429`) |
+| Quota sur plusieurs jours | confirmer l'absence de limite au-delà des 2 premiers jours | quelques appels `transactions` par jour pendant 2 ou 3 jours, puis `spike quota` | ✅ 3 jours sans `429` (2026-12-01 au 2026-12-03, 304 appels) |
 
 Facultatifs (utiles pour la conception, sans effet sur le Go) :
 
@@ -173,7 +173,7 @@ Facultatifs (utiles pour la conception, sans effet sur le Go) :
   - Aucun point bloquant pour les objectifs fonctionnels : les données suffisent pour catégoriser (libellé, montant, sens, date), suivre les budgets, émettre les alertes et détecter les abonnements.
   - Le seul ❌ (IBAN de contrepartie absent) ne bloque rien : virements et abonnements s'identifient par le libellé et la récurrence.
   - Les contraintes (compte courant seul, 90 jours d'historique, données pauvres, connecteur `beta`) se gèrent dans la conception, sans changer l'architecture cible.
-  - Conditions : reconfirmer sur quelques jours l'absence de limite de synchro ; accepter que les livrets restent hors périmètre (confirmé). Le comportement `PDNG` → `BOOK` n'est plus une condition (2026-12-02) : la règle de synchro retenue fonctionne quel que soit le résultat.
+  - Conditions : reconfirmer sur quelques jours l'absence de limite de synchro (fait : 3 jours sans `429`, 2026-12-03) ; accepter que les livrets restent hors périmètre (confirmé). Le comportement `PDNG` → `BOOK` n'est plus une condition (2026-12-02) : la règle de synchro retenue fonctionne quel que soit le résultat.
 - Décisions pour la suite (fréquence de synchro, gestion du renouvellement du consentement, règles de catégorisation) :
   - **Synchro** : environ 4 par jour (toutes les 6 h), plus un bouton « actualiser » ; fenêtre glissante de 7 jours à chaque appel ; gestion du `HTTP 429` (attendre la synchro suivante, sans erreur bloquante) ; alerte si aucune synchro n'a réussi depuis 24 h.
   - **Stockage** : tout conserver en base dès le 1er jour, l'API ne rendant que 90 jours ; `BOOK` dédoublonnées par `entry_reference` ; `PDNG` et `OTHR` supprimées et réinsérées à chaque synchro ; solde `XPCD` horodaté avec l'heure de la synchro.
