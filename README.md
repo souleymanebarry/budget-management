@@ -59,6 +59,11 @@ cd backend
 ./mvnw spring-boot:run    # lancer l'application
 ```
 
+Secrets locaux, dans `backend/` (fichiers ignorés par git) : copier `enable-banking.properties.example` en
+`enable-banking.properties`, ou `.env.example` en `.env`, puis renseigner l'id de l'application Enable Banking
+et le chemin de la clé privée (stockée hors du dépôt). Les variables d'environnement `ENABLE_BANKING_*` ont
+priorité. Sans ces secrets, l'application refuse de démarrer ; les tests n'en ont pas besoin.
+
 ## Secrets
 
 Aucun secret dans le dépôt. En local, les clés Enable Banking et la configuration sensible sont dans
