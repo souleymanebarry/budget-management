@@ -8,3 +8,9 @@ spring:
 logging:
   level:
     com.barry.budgetmanagement: debug
+
+# Fake Enable Banking settings: tests never use the local secrets.
+enable-banking:
+  application-id: test-application-id
+  # Relative to backend/, the working directory of Maven and IntelliJ.
+  private-key-path: src/test/resources/enable-banking/fake-private-key.txt
