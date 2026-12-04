@@ -1,0 +1,12 @@
+# Copy to enable-banking.properties (ignored by git), in backend/, and fill in.
+# Each key can also be set as an environment variable (in brackets), or in .env.
+# Priority: environment variable > this file > .env > default.
+
+# [ENABLE_BANKING_APPLICATION_ID] Application id from the Enable Banking control panel. Required.
+enable-banking.application-id=
+# [ENABLE_BANKING_PRIVATE_KEY_PATH] Absolute path to the private key, OUTSIDE the repository. Required.
+enable-banking.private-key-path=
+# [ENABLE_BANKING_REDIRECT_URL] Must match the URL registered for the application exactly.
+#enable-banking.redirect-url=https://localhost:8443/callback
+# [ENABLE_BANKING_API_BASE_URL]
+#enable-banking.api-base-url=https://api.enablebanking.com
