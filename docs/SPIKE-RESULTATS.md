@@ -16,7 +16,7 @@
 | 3 | Durée du consentement | ≤ 180 jours | `aspsps`, `auth`, `session` | `maximum_consent_validity`, `valid_until` | annoncé : 180 j · demandé : 180 j · accordé : 180 j (`valid_until` 2027-05-30T14:33:59Z) | ✅ | |
 | 4 | Qualité des libellés + code commerçant | libellés exploitables, MCC rare | `transactions <uid>` | `remittance_information[]`, `merchant_category_code`, `creditor.name` | libellé 128/128, structuré et exploitable · MCC 0/128 · nom contrepartie 0/128 · code opération 0/128 | ⚠️ | catégorisation par règles sur le libellé : faisable (39 libellés distincts) |
 | 5 | IBAN de la contrepartie dans les virements | présent sur une partie des virements | `transactions <uid>` | `creditor_account.iban`, `debtor_account.iban` | 0/128 (sur 90 j, 12 crédits et 116 débits) | ❌ | identifier virements et abonnements par le libellé seulement |
-| 6 | Synchronisations autorisées par jour | environ 4 | `transactions <uid> <J-7>` répété | `calls.log`, 1er `HTTP 429` | aucune limite constatée sur 3 jours : 304 appels `transactions` du 2026-12-01 au 2026-12-03 (303 × 200, 1 × 422) : 223 le 2026-12-01 (dont 219 entre 17h et 18h), 33 le 2026-12-02 (2 sessions), 38 le 2026-12-03 (dont 30 entre 11h et 12h) ; 0 `HTTP 429` | ✅ | viser quand même ~4 synchros/j et gérer le 429 |
+| 6 | Synchronisations autorisées par jour | environ 4 | `transactions <uid> <J-7>` répété | `calls.log`, 1er `HTTP 429` | aucune limite constatée sur 4 jours : 436 appels `transactions` du 2026-12-01 au 2026-12-04 (435 × 200, 1 × 422) : 223 le 2026-12-01 (dont 219 entre 17h et 18h), 33 le 2026-12-02 (2 sessions), 38 le 2026-12-03 (dont 30 entre 11h et 12h), 132 le 2026-12-04 (nouvelle session, dont 102 entre 15h et 16h) ; 0 `HTTP 429` | ✅ | viser quand même ~4 synchros/j et gérer le 429 |
 
 Légende du verdict : ✅ conforme · ⚠️ partiel ou contraignant · ❌ bloquant · ⬜ pas encore testé
 
@@ -118,8 +118,9 @@ Stabilité d'un jour à l'autre (`compare_transactions.py` puis `compare_non_app
 | 2026-12-01 | 17:00–17:59 | `transactions` compte courant, 219 appels | 200 (219/219) |
 | 2026-12-02 | 09h | `transactions` compte courant (ancienne session), 30 appels | 200 (30/30) |
 | 2026-12-02 | 10h | `transactions` compte courant, 2 appels ancienne session + 1 nouvelle session | 200 (3/3) |
-| | | | |
-| | | | |
+| 2026-12-03 | 11h–12h | `transactions` compte courant (ancienne session), 38 appels dans la journée dont 30 sur ce créneau | 200 (38/38) |
+| 2026-12-04 | 14h | `transactions` compte courant (nouvelle session), `date_from` = J-7, 30 appels | 200 (30/30) |
+| 2026-12-04 | 15h–16h | `transactions` compte courant (nouvelle session), `date_from` = J-7, 102 appels | 200 (102/102) |
 
 Comptage : `grep '/transactions' spike-output/calls.log | awk '{print substr($1,1,10), $NF}' | sort | uniq -c`
 Par heure : `grep '/transactions' spike-output/calls.log | awk '{print substr($1,12,2)"h", $NF}' | sort | uniq -c`
@@ -134,8 +135,8 @@ Relevé `spike quota` du 2026-12-01 (fin de journée) :
 | `balances` | `uid` erroné (commençant par `=`) | 422 × 6 : erreur de saisie de la variable, sans lien avec le quota |
 | `application`, `aspsps`, `auth`, `sessions` | — | 200 × 1, 2, 1, 1 |
 
-- Limite constatée : aucune le 2026-12-01 (1er jour du consentement) : 222 appels `transactions` `200` + 1 `422`, aucun `429` (total définitif). Aucune non plus le 2026-12-02 (2e jour, relevé `spike quota` à 10h) : 33 appels `transactions` `200` (32 ancienne session, 1 nouvelle), 3 `balances` `200`, aucun `429`. Un `POST /sessions` en `422` à 9h (code de retour sans doute déjà utilisé ou expiré), sans lien avec le quota. Les appels sont faits sans en-tête `PSU-IP-Address`, donc traités comme des synchros de fond : la limite DSP2 d'environ 4 accès/jour n'est pas appliquée par La Banque Postale ou par le connecteur (`beta`). Aucune non plus le 2026-12-03 (3e jour, relevé `spike quota` à 11h) : 38 appels `transactions` `200` sur l'ancienne session, dont 30 entre 11h et 12h, aucun `429`. L'ancienne session reste utilisable après la création de la nouvelle le 2026-12-02.
-- Réserves : mesure sur 3 jours (2026-12-01 au 2026-12-03), au début du consentement (période parfois plus souple) ; la banque peut appliquer la limite plus tard sans prévenir. L'application gère donc quand même le `429` (attendre la synchro suivante) et alerte si aucune synchro n'a réussi depuis 24 h.
+- Limite constatée : aucune le 2026-12-01 (1er jour du consentement) : 222 appels `transactions` `200` + 1 `422`, aucun `429` (total définitif). Aucune non plus le 2026-12-02 (2e jour, relevé `spike quota` à 10h) : 33 appels `transactions` `200` (32 ancienne session, 1 nouvelle), 3 `balances` `200`, aucun `429`. Un `POST /sessions` en `422` à 9h (code de retour sans doute déjà utilisé ou expiré), sans lien avec le quota. Les appels sont faits sans en-tête `PSU-IP-Address`, donc traités comme des synchros de fond : la limite DSP2 d'environ 4 accès/jour n'est pas appliquée par La Banque Postale ou par le connecteur (`beta`). Aucune non plus le 2026-12-03 (3e jour, relevé `spike quota` à 11h) : 38 appels `transactions` `200` sur l'ancienne session, dont 30 entre 11h et 12h, aucun `429`. L'ancienne session reste utilisable après la création de la nouvelle le 2026-12-02. Aucune non plus le 2026-12-04 (4e jour, relevé `spike quota` à 15h) : 132 appels `transactions` `200` sur la nouvelle session (`date_from` = J-7), dont 102 entre 15h et 16h, aucun `429`.
+- Réserves : mesure sur 4 jours (2026-12-01 au 2026-12-04), au début du consentement (période parfois plus souple) ; la banque peut appliquer la limite plus tard sans prévenir. L'application gère donc quand même le `429` (attendre la synchro suivante) et alerte si aucune synchro n'a réussi depuis 24 h.
 - Quota séparé pour `balances` : non testé (aucun blocage atteint).
 - Heure de remise à zéro du quota : sans objet tant qu'aucune limite n'est observée.
 
@@ -173,7 +174,7 @@ Facultatifs (utiles pour la conception, sans effet sur le Go) :
   - Aucun point bloquant pour les objectifs fonctionnels : les données suffisent pour catégoriser (libellé, montant, sens, date), suivre les budgets, émettre les alertes et détecter les abonnements.
   - Le seul ❌ (IBAN de contrepartie absent) ne bloque rien : virements et abonnements s'identifient par le libellé et la récurrence.
   - Les contraintes (compte courant seul, 90 jours d'historique, données pauvres, connecteur `beta`) se gèrent dans la conception, sans changer l'architecture cible.
-  - Conditions : reconfirmer sur quelques jours l'absence de limite de synchro (fait : 3 jours sans `429`, 2026-12-03) ; accepter que les livrets restent hors périmètre (confirmé). Le comportement `PDNG` → `BOOK` n'est plus une condition (2026-12-02) : la règle de synchro retenue fonctionne quel que soit le résultat.
+  - Conditions : reconfirmer sur quelques jours l'absence de limite de synchro (fait : 4 jours sans `429`, 2026-12-04) ; accepter que les livrets restent hors périmètre (confirmé). Le comportement `PDNG` → `BOOK` n'est plus une condition (2026-12-02) : la règle de synchro retenue fonctionne quel que soit le résultat.
 - Décisions pour la suite (fréquence de synchro, gestion du renouvellement du consentement, règles de catégorisation) :
   - **Synchro** : environ 4 par jour (toutes les 6 h), plus un bouton « actualiser » ; fenêtre glissante de 7 jours à chaque appel ; gestion du `HTTP 429` (attendre la synchro suivante, sans erreur bloquante) ; alerte si aucune synchro n'a réussi depuis 24 h.
   - **Stockage** : tout conserver en base dès le 1er jour, l'API ne rendant que 90 jours ; `BOOK` dédoublonnées par `entry_reference` ; `PDNG` et `OTHR` supprimées et réinsérées à chaque synchro ; solde `XPCD` horodaté avec l'heure de la synchro.
@@ -204,3 +205,59 @@ Démarche :
 Limite : les paiements via un intermédiaire (plateforme de paiement, terminal mutualisé) affichent l'intermédiaire et non le vrai commerçant ; ils devront souvent être corrigés à la main. Un code commerçant ne l'aurait pas résolu non plus.
 
 Conséquence : un moteur de règles sur libellé avec correction manuelle, conforme à l'architecture cible ; pas besoin d'apprentissage automatique.
+
+## Annexe : commandes de vérification
+
+Outil du spike : `EnableBankingSpike`, dans le dossier du spike (`spike-test/`, hors de ce dépôt), JDK 24, sans dépendance.
+Il lit sa propre configuration `enable-banking.properties` (préfixe `enablebanking.`, ignorée par git) et écrit
+dans `spike-output/`, qui contient de **vraies données bancaires** : ne pas l'ouvrir ni le commiter.
+
+Depuis le dossier du spike :
+
+```bash
+S=src/main/java/com/barry/spike/enablebanking/EnableBankingSpike.java
+# ou : mvn -q compile exec:java -Dexec.args="<commande> [arguments]"
+```
+
+### Consentement et session
+
+```bash
+java $S app                  # vérifie l'application (appel signé : valide l'id et la clé)
+java $S aspsps               # banque configurée : durée max du consentement, méthodes d'auth
+java $S auth                 # ouvre le consentement ; copier le paramètre code= de l'URL localhost (erreur normale)
+java $S session <code>       # crée la session et donne l'uid du compte
+```
+
+### Reconfirmer l'absence de limite de synchro (point 6), un jour de plus
+
+À refaire chaque jour de mesure, sur la session en cours (consentement encore valide) :
+
+```bash
+java $S accounts                                  # uid du compte courant et fin du consentement (aucun appel API)
+ACC=<uid>                                         # pas UID : variable réservée de bash
+FROM=$(date -d '7 days ago' +%F)                  # fenêtre glissante J-7, comme l'application
+
+java $S transactions $ACC $FROM                   # 1 synchro ; à répéter ~4 fois dans la journée (toutes les 6 h)
+for i in $(seq 1 30); do                          # ou une rafale, pour chercher la limite plus vite
+  java $S transactions $ACC $FROM > /dev/null
+done
+java $S balances $ACC                             # solde XPCD (quota séparé non testé)
+
+java $S quota $(date +%F)                         # bilan du jour : appels par type et statut, 1er HTTP 429 éventuel
+```
+
+Puis consigner le résultat dans le point 6 : une ligne dans le tableau des appels, le relevé `quota` du jour,
+et la mise à jour de « Limite constatée » et de la ligne 6 de la synthèse. Un seul `HTTP 429` suffit à
+établir une limite : noter alors l'heure du 1er `429` et, le lendemain, l'heure de remise à zéro.
+
+### Comparer deux appels
+
+Scripts du dossier `tools/`, qui ne produisent que des comptages anonymisés (jamais de libellé, montant ni référence) :
+
+```bash
+python3 -I tools/compare_transactions.py <fichier A> <fichier B>    # stabilité des entry_reference
+python3 -I tools/compare_non_appariees.py <fichier A> <fichier B>   # PDNG devenues BOOK, comptabilisations tardives
+python3 -I tools/stats_libelles.py <fichier>                        # structure et récurrence des libellés
+```
+
+Les fichiers comparés sont les exports `spike-output/transactions-<…>.json`.
