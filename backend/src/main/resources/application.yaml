@@ -6,6 +6,13 @@
 spring:
   application:
     name: budget-management
+  config:
+    # Local secrets, read from the working directory (backend/) and ignored by git.
+    # Imported files take precedence over this file; environment variables over both.
+    # Production: environment variables, later aws-parameterstore: imports (Spring Cloud AWS).
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:enable-banking.properties
   jpa:
     open-in-view: false
     hibernate:
@@ -23,3 +30,9 @@ management:
     web:
       exposure:
         include: health,info
+
+# Enable Banking (see EnableBankingProperties). Set in enable-banking.properties, or as
+# ENABLE_BANKING_* variables in .env or in the environment. Startup fails if a secret is missing.
+enable-banking:
+  application-id: ${ENABLE_BANKING_APPLICATION_ID:}
+  private-key-path: ${ENABLE_BANKING_PRIVATE_KEY_PATH:}
