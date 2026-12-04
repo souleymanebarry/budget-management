@@ -1,2 +1,31 @@
-# Liquibase entry point. Changesets (tables) come with ticket #8.
-databaseChangeLog: []
+databaseChangeLog:
+  - include:
+      file: DDL/001-create-bank-consent.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/002-create-account.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/003-create-sync-run.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/004-create-bank-transaction.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/005-create-balance.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/006-create-category.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/007-create-rule.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/008-create-rule-condition.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/009-create-transaction-category.sql
+      relativeToChangelogFile: true
+  - include:
+      file: DDL/010-create-budget.sql
+      relativeToChangelogFile: true
