@@ -8,6 +8,7 @@
         <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
+
     <groupId>com.barry</groupId>
     <artifactId>budget-management</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -29,9 +30,27 @@
     <properties>
         <java.version>25</java.version>
         <archunit.version>1.5.1</archunit.version>
+        <nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
+        <wiremock.version>3.13.2</wiremock.version>
     </properties>
     <dependencies>
         <!-- Application -->
+        <!-- Logging with Log4j2 instead of Logback: the default logging starter is excluded here,
+             once for every starter that depends on spring-boot-starter. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -56,6 +75,12 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <!-- Signs the JWT sent to Enable Banking (not managed by Spring Boot) -->
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+            <version>${nimbus-jose-jwt.version}</version>
         </dependency>
         <!-- Compile time only: generates getters, constructors and builders -->
         <dependency>
@@ -111,6 +136,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Fake Enable Banking API (standalone: shaded, no Jetty conflict with Spring Boot) -->
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock-standalone</artifactId>
+            <version>${wiremock.version}</version>
             <scope>test</scope>
         </dependency>
         <!-- Architecture rules checked at each build (not managed by Spring Boot) -->
