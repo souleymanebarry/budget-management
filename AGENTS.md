@@ -148,6 +148,9 @@ Java 25, Spring Boot 4.2, Maven (wrapper fourni). Config dans `backend/src/main/
 | `cash_account_type` | `CACC` · `SVGS` · `CARD` | compte courant (seul accessible) · épargne · carte |
 | `usage` | `PRIV` / `ORGA` | particulier / entreprise |
 | auth | `REDIRECT` | consentement validé sur le site de la banque puis redirection |
+| terme | DSP2 (PSD2) | directive européenne sur les services de paiement : impose aux banques d'ouvrir l'accès aux comptes à des tiers agréés, avec le consentement du client (180 jours max., renouvelable) |
+| terme | ASPSP | *Account Servicing Payment Service Provider* : la banque qui tient le compte (ici La Banque Postale) ; `GET /aspsps` liste les banques disponibles chez Enable Banking |
+| terme / `psu_type` | PSU | *Payment Service User* : le titulaire du compte qui donne son consentement ; `psu_type` = `personal` (particulier) ou `business` (entreprise) |
 
 ## Règles de sécurité (impératives)
 
