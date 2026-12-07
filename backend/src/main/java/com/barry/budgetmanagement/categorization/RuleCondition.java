@@ -16,7 +16,9 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.hibernate.annotations.UuidGenerator;
 
-/** One trigger of a rule, e.g. LABEL CONTAINS "netflix" or AMOUNT LESS_OR_EQUAL "20". */
+/**
+ * One trigger of a rule, e.g. LABEL CONTAINS "netflix" or AMOUNT LESS_OR_EQUAL "20".
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity

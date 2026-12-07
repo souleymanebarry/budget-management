@@ -17,7 +17,9 @@ import lombok.NonNull;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-/** Consent given to a data provider to read the accounts of one bank (Enable Banking session). */
+/**
+ * Consent given to a data provider to read the accounts of one bank (Enable Banking session).
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -52,7 +54,9 @@ public class BankConsent {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 

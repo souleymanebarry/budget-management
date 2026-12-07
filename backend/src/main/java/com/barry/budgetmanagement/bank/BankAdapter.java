@@ -15,15 +15,33 @@ public interface BankAdapter {
 
     BankProvider provider();
 
-    /** Accounts covered by a consent (Enable Banking session). */
+    /**
+     * Lists the accounts covered by a consent.
+     *
+     * @param externalSessionId consent id at the provider (Enable Banking session)
+     * @return the accounts, empty if none
+     * @throws BankAccessException if the provider is rate limited, the consent expired or the provider is unavailable
+     */
     List<FetchedAccount> fetchAccounts(String externalSessionId);
 
-    /** Current balances of an account, identified by its id within the current consent. */
+    /**
+     * Reads the current balances of an account.
+     *
+     * @param externalAccountId account id within the current consent
+     * @return the balances, empty if none
+     * @throws BankAccessException if the provider is rate limited, the consent expired or the provider is unavailable
+     */
     List<FetchedBalance> fetchBalances(String externalAccountId);
 
     /**
-     * Transactions booked or pending between two dates, both included. Pagination is handled by the
-     * adapter: the list is complete.
+     * Reads the transactions booked or pending between two dates, both included. Pagination is handled
+     * by the adapter: the list is complete.
+     *
+     * @param externalAccountId account id within the current consent
+     * @param from              start date, included
+     * @param to                end date, included
+     * @return the transactions, empty if none
+     * @throws BankAccessException if the provider is rate limited, the consent expired or the provider is unavailable
      */
     List<FetchedTransaction> fetchTransactions(String externalAccountId, LocalDate from, LocalDate to);
 }

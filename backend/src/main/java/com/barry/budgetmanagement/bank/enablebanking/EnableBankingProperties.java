@@ -18,6 +18,11 @@ import org.springframework.validation.annotation.Validated;
  * application refuses to start if a secret is missing.
  *
  * <p>The private key is referenced by its path only. Its content is never read here and never logged.
+ *
+ * @param applicationId  application id from the Enable Banking control panel, also the JWT key id
+ * @param privateKeyPath path to the application's RSA private key, outside the repository
+ * @param redirectUrl    URL the bank redirects to after the consent, registered for the application
+ * @param apiBaseUrl     base URL of the Enable Banking API
  */
 @Validated
 @ConfigurationProperties("enable-banking")
@@ -27,6 +32,11 @@ public record EnableBankingProperties(
         @NotNull @DefaultValue("https://localhost:8443/callback") URI redirectUrl,
         @NotNull @DefaultValue("https://api.enablebanking.com") URI apiBaseUrl) {
 
+    /**
+     * Checks that the private key path points to a readable file, without reading it.
+     *
+     * @return {@code true} if the file exists and is readable, or if the path is missing (reported elsewhere)
+     */
     @AssertTrue(message = "must point to a readable private key file")
     boolean isPrivateKeyReadable() {
         // A missing path is already reported by @NotNull.
@@ -34,7 +44,11 @@ public record EnableBankingProperties(
                 || (Files.isRegularFile(privateKeyPath) && Files.isReadable(privateKeyPath));
     }
 
-    /** Keeps the application id out of logs and error messages. */
+    /**
+     * Describes the settings without the application id, to keep it out of logs and error messages.
+     *
+     * @return the settings, application id masked
+     */
     @Override
     public String toString() {
         return "EnableBankingProperties[applicationId=***, privateKeyPath=" + privateKeyPath

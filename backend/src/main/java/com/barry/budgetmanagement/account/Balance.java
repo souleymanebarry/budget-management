@@ -36,7 +36,9 @@ public class Balance {
     @JoinColumn(name = "account_id", nullable = false)
     private Account account;
 
-    /** ISO 20022 balance type (XPCD, CLBD...). */
+    /**
+     * ISO 20022 balance type (XPCD, CLBD...).
+     */
     @Column(name = "balance_type", nullable = false)
     private String balanceType;
 

@@ -1,8 +1,12 @@
 package com.barry.budgetmanagement.transaction;
 
 public enum Direction {
-    /** Money in. */
+    /**
+     * Money in.
+     */
     CREDIT,
-    /** Money out. */
+    /**
+     * Money out.
+     */
     DEBIT
 }
