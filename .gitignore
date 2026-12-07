@@ -65,3 +65,8 @@ node_modules/
 .DS_Store
 
 docs/PROCEDURE-DEMARRAGE.md
+docs/FICHE-TEST-POSTMAN.md
+docs/postman/
+docs/eb-manual-tests.sh
+/postman/
+/.postman/
