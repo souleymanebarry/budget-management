@@ -128,7 +128,7 @@ Java 25, Spring Boot 4.2, Maven (wrapper fourni). Config dans `backend/src/main/
 
 - Connecteur La Banque Postale `beta` chez Enable Banking : pannes ou changements possibles.
 - Dépendance à Enable Banking (conditions, offre gratuite) : atténuée par l'abstraction bancaire et le plan B CSV/OFX.
-- Limite de synchros non observée sur 4 jours (436 appels, aucun `429`), mais la banque peut l'appliquer plus tard sans prévenir.
+- Limite de synchros non observée sur 5 jours (468 appels, aucun `429`), mais la banque peut l'appliquer plus tard sans prévenir.
 - Expiration du consentement non détectée → la synchro s'arrête silencieusement : alerte dédiée obligatoire.
 - Paiements via un intermédiaire : le libellé affiche l'intermédiaire, pas le commerçant ; correction manuelle fréquente.
 - Rapprochement exact solde / transactions impossible (solde prévisionnel seul, sans date).
