@@ -24,7 +24,8 @@ class EnableBankingPropertiesTest {
 
         runner.withPropertyValues(
                         "enable-banking.application-id=fake-app-id",
-                        "enable-banking.private-key-path=" + key)
+                        "enable-banking.private-key-path=" + key,
+                        "enable-banking.redirect-url=https://localhost:8443/callback")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     EnableBankingProperties properties = context.getBean(EnableBankingProperties.class);
@@ -49,6 +50,30 @@ class EnableBankingPropertiesTest {
         runner.withPropertyValues("enable-banking.application-id=fake-app-id")
                 .run(context -> assertThat(context).hasFailed()
                         .getFailure().rootCause().hasMessageContaining("privateKeyPath"));
+    }
+
+    @Test
+    void failsWhenRedirectUrlIsMissing() throws IOException {
+        Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
+
+        runner.withPropertyValues(
+                        "enable-banking.application-id=fake-app-id",
+                        "enable-banking.private-key-path=" + key)
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure().rootCause().hasMessageContaining("redirectUrl"));
+    }
+
+    @Test
+    void failsWhenRedirectUrlIsEmpty() throws IOException {
+        Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
+
+        // As bound from application.yaml when ENABLE_BANKING_REDIRECT_URL is not set.
+        runner.withPropertyValues(
+                        "enable-banking.application-id=fake-app-id",
+                        "enable-banking.private-key-path=" + key,
+                        "enable-banking.redirect-url=")
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure().rootCause().hasMessageContaining("redirectUrl"));
     }
 
     @Test

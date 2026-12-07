@@ -36,3 +36,4 @@ management:
 enable-banking:
   application-id: ${ENABLE_BANKING_APPLICATION_ID:}
   private-key-path: ${ENABLE_BANKING_PRIVATE_KEY_PATH:}
+  redirect-url: ${ENABLE_BANKING_REDIRECT_URL:}
