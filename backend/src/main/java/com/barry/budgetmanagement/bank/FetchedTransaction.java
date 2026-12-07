@@ -11,7 +11,11 @@ import lombok.NonNull;
 /**
  * Transaction in the bank-independent format. Each adapter maps its own codes and fields to it.
  *
+ * @param status         bank-independent status (booked, pending, scheduled)
+ * @param direction      money in or out
  * @param amount         always positive, the sign is given by {@code direction}
+ * @param currency       ISO 4217 currency code
+ * @param bookingDate    booking date, the only date every bank provides
  * @param rawLabelLines  label lines exactly as received
  * @param label          label lines joined on one line by the adapter
  * @param operationType  operation type when the bank gives or implies one (e.g. "ACHAT CB"), else null

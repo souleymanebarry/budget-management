@@ -19,7 +19,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
-/** Category assigned to a transaction, stored apart from the bank data with its origin. */
+/**
+ * Category assigned to a transaction, stored apart from the bank data with its origin.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity

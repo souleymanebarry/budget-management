@@ -20,7 +20,9 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.hibernate.annotations.UuidGenerator;
 
-/** State of one synchronization, kept whatever its outcome. */
+/**
+ * State of one synchronization, kept whatever its outcome.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -61,7 +63,9 @@ public class SyncRun {
     @Column(name = "replaced_pending_count", nullable = false)
     private int replacedPendingCount;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 

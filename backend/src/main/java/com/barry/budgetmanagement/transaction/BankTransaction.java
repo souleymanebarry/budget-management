@@ -51,7 +51,9 @@ public class BankTransaction {
     @Column(nullable = false, updatable = false)
     private Direction direction;
 
-    /** Always positive, the sign is given by {@link #direction}. */
+    /**
+     * Always positive, the sign is given by {@link #direction}.
+     */
     @Column(nullable = false, updatable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
@@ -61,23 +63,33 @@ public class BankTransaction {
     @Column(name = "booking_date", nullable = false, updatable = false)
     private LocalDate bookingDate;
 
-    /** Label lines as received, joined with a line feed. */
+    /**
+     * Label lines as received, joined with a line feed.
+     */
     @Column(name = "raw_label", nullable = false, updatable = false)
     private String rawLabel;
 
-    /** Label lines joined on one line, as computed by the bank adapter. */
+    /**
+     * Label lines joined on one line, as computed by the bank adapter.
+     */
     @Column(nullable = false, updatable = false)
     private String label;
 
-    /** Operation type when the bank gives or implies one (e.g. "ACHAT CB"), else null. */
+    /**
+     * Operation type when the bank gives or implies one (e.g. "ACHAT CB"), else null.
+     */
     @Column(name = "operation_type", updatable = false)
     private String operationType;
 
-    /** Stable bank reference, present on booked transactions only. */
+    /**
+     * Stable bank reference, present on booked transactions only.
+     */
     @Column(name = "entry_reference", updatable = false)
     private String entryReference;
 
-    /** Bank payload as received, kept to recompute derived fields if an adapter changes. */
+    /**
+     * Bank payload as received, kept to recompute derived fields if an adapter changes.
+     */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "raw_payload", updatable = false)
     private String rawPayload;

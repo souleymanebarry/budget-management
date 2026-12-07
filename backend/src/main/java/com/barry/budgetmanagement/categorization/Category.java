@@ -20,7 +20,9 @@ import lombok.NonNull;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-/** Category, with an optional parent. Rules and budgets reference its id, never its name. */
+/**
+ * Category, with an optional parent. Rules and budgets reference its id, never its name.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -46,7 +48,9 @@ public class Category {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 

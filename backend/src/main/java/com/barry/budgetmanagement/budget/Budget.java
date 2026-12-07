@@ -23,7 +23,9 @@ import lombok.NonNull;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-/** Spending limit for a category over a recurring period, from startDate to endDate (open if null). */
+/**
+ * Spending limit for a category over a recurring period, from startDate to endDate (open if null).
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -55,7 +57,9 @@ public class Budget {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 

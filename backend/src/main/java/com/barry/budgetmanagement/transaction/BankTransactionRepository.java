@@ -14,7 +14,14 @@ public interface BankTransactionRepository extends JpaRepository<BankTransaction
 
     List<BankTransaction> findByAccountAndStatusIn(Account account, Collection<TransactionStatus> statuses);
 
-    /** Removes pending and scheduled transactions before reinserting those of the latest sync. */
+    /**
+     * Removes transactions of given statuses, e.g. pending and scheduled ones before reinserting those of
+     * the latest sync.
+     *
+     * @param account  account of the transactions
+     * @param statuses statuses to remove
+     * @return the number of deleted transactions
+     */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from BankTransaction t where t.account = :account and t.status in :statuses")
     int deleteByAccountAndStatusIn(Account account, Collection<TransactionStatus> statuses);

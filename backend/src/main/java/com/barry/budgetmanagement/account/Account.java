@@ -62,7 +62,9 @@ public class Account {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 
@@ -73,7 +75,12 @@ public class Account {
         this.currency = currency;
     }
 
-    /** Links the account to a new consent, whose account id replaces the previous one. */
+    /**
+     * Links the account to a new consent, whose account id replaces the previous one.
+     *
+     * @param consent           the new consent
+     * @param externalAccountId account id within the new consent
+     */
     public void attachConsent(BankConsent consent, String externalAccountId) {
         this.consent = consent;
         this.externalAccountId = externalAccountId;

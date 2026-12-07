@@ -23,7 +23,9 @@ import lombok.NonNull;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-/** Categorization rule: when all its conditions match, the transaction gets its category. */
+/**
+ * Categorization rule: when all its conditions match, the transaction gets its category.
+ */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -37,7 +39,9 @@ public class Rule {
     @Column(nullable = false)
     private String name;
 
-    /** Lowest value is evaluated first. */
+    /**
+     * Lowest value is evaluated first.
+     */
     @Column(nullable = false)
     private int priority;
 
@@ -55,7 +59,9 @@ public class Rule {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** Optimistic locking: a concurrent update fails instead of silently overwriting. */
+    /**
+     * Optimistic locking: a concurrent update fails instead of silently overwriting.
+     */
     @Version
     private long version;
 

@@ -11,7 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** All data is invented. */
+/**
+ * All data is invented.
+ */
 class FetchedTransactionTest {
 
     @Test
