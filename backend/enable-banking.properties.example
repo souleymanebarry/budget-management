@@ -6,7 +6,8 @@
 enable-banking.application-id=
 # [ENABLE_BANKING_PRIVATE_KEY_PATH] Absolute path to the private key, OUTSIDE the repository. Required.
 enable-banking.private-key-path=
-# [ENABLE_BANKING_REDIRECT_URL] Must match the URL registered for the application exactly.
-#enable-banking.redirect-url=https://localhost:8443/callback
+# [ENABLE_BANKING_REDIRECT_URL] Must match the URL registered for the application exactly. Required
+# (no default: it differs per environment). Local value:
+enable-banking.redirect-url=https://localhost:8443/callback
 # [ENABLE_BANKING_API_BASE_URL]
 #enable-banking.api-base-url=https://api.enablebanking.com

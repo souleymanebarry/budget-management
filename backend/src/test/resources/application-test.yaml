@@ -14,3 +14,4 @@ enable-banking:
   application-id: test-application-id
   # Relative to backend/, the working directory of Maven and IntelliJ.
   private-key-path: src/test/resources/enable-banking/fake-private-key.txt
+  redirect-url: https://localhost:8443/callback

@@ -21,7 +21,8 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param applicationId  application id from the Enable Banking control panel, also the JWT key id
  * @param privateKeyPath path to the application's RSA private key, outside the repository
- * @param redirectUrl    URL the bank redirects to after the consent, registered for the application
+ * @param redirectUrl    URL the bank redirects to after the consent, registered for the application;
+ *                       required, with no default as it differs per environment
  * @param apiBaseUrl     base URL of the Enable Banking API
  */
 @Validated
@@ -29,7 +30,7 @@ import org.springframework.validation.annotation.Validated;
 public record EnableBankingProperties(
         @NotBlank String applicationId,
         @NotNull Path privateKeyPath,
-        @NotNull @DefaultValue("https://localhost:8443/callback") URI redirectUrl,
+        @NotNull URI redirectUrl,
         @NotNull @DefaultValue("https://api.enablebanking.com") URI apiBaseUrl) {
 
     /**
