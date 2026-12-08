@@ -5,6 +5,7 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Request and response bodies of the Enable Banking API, limited to the fields we use.
@@ -97,6 +98,16 @@ final class EnableBankingApi {
     record SessionResponse(String sessionId, List<AccountResource> accounts, Access access) {
     }
 
+    /**
+     * Response of {@code GET /sessions/{session_id}}: an existing session.
+     *
+     * @param accounts {@code uid} of the accounts covered by the consent, only valid for this session
+     * @param access   consent validity ({@code valid_until})
+     * @param status   session status, e.g. {@code AUTHORIZED}
+     */
+    record SessionDetails(List<String> accounts, Access access, String status) {
+    }
+
     // ---------------------------------------------------------------- accounts
 
     /**
@@ -169,10 +180,19 @@ final class EnableBankingApi {
     /**
      * One page of transactions.
      *
-     * @param transactions    transactions of the page
+     * @param transactions    transactions of the page, kept as JSON trees to preserve the raw payload
      * @param continuationKey key of the next page, absent or blank on the last page
      */
-    record TransactionsPage(List<TransactionResource> transactions, String continuationKey) {
+    record TransactionsPage(List<JsonNode> transactions, String continuationKey) {
+    }
+
+    /**
+     * A transaction with the JSON it was read from.
+     *
+     * @param data the fields we use
+     * @param json the transaction exactly as received (all fields), stored as the raw payload
+     */
+    record RawTransaction(TransactionResource data, String json) {
     }
 
     /**

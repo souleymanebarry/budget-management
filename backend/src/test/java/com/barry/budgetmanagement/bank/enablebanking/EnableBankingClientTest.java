@@ -20,6 +20,7 @@ import com.barry.budgetmanagement.bank.BankUnavailableException;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.Access;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.AspspReference;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.AuthRequest;
+import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.RawTransaction;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.TransactionResource;
 import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -79,10 +80,9 @@ class EnableBankingClientTest {
                         {"transactions": [%s, %s], "continuation_key": null}
                         """.formatted(transaction("REF-2", "BOOK"), transaction(null, "PDNG")))));
 
-        List<TransactionResource> transactions =
-                client.transactions(ACCOUNT, FROM, null);
+        List<RawTransaction> transactions = client.transactions(ACCOUNT, FROM, null);
 
-        assertThat(transactions).extracting(TransactionResource::entryReference)
+        assertThat(transactions).extracting(transaction -> transaction.data().entryReference())
                 .containsExactly("REF-1", "REF-2", null);
         api.verify(2, getRequestedFor(urlPathEqualTo(TRANSACTIONS))
                 .withQueryParam("date_from", equalTo("2030-01-08"))
@@ -95,7 +95,7 @@ class EnableBankingClientTest {
                 {"transactions": [%s]}
                 """.formatted(transaction("REF-1", "BOOK")))));
 
-        TransactionResource transaction = client.transactions(ACCOUNT, FROM, null).getFirst();
+        TransactionResource transaction = client.transactions(ACCOUNT, FROM, null).getFirst().data();
 
         assertThat(transaction.status()).isEqualTo("BOOK");
         assertThat(transaction.creditDebitIndicator()).isEqualTo("DBIT");
@@ -103,6 +103,28 @@ class EnableBankingClientTest {
         assertThat(transaction.transactionAmount().currency()).isEqualTo("EUR");
         assertThat(transaction.bookingDate()).isEqualTo(LocalDate.of(2030, 1, 10));
         assertThat(transaction.remittanceInformation()).containsExactly("ACHAT CB FAKE SHOP", "10.01.30 CARTE 0000");
+    }
+
+    @Test
+    void keepsRawJsonOfEachTransaction() {
+        api.stubFor(get(urlPathEqualTo(TRANSACTIONS)).willReturn(okJson("""
+                {"transactions": [{"entry_reference": "REF-1", "status": "BOOK", "unknown_field": "kept"}]}
+                """)));
+
+        RawTransaction transaction = client.transactions(ACCOUNT, FROM, null).getFirst();
+
+        assertThat(transaction.data().entryReference()).isEqualTo("REF-1");
+        assertThat(transaction.json()).isEqualToIgnoringWhitespace(
+                "{\"entry_reference\":\"REF-1\",\"status\":\"BOOK\",\"unknown_field\":\"kept\"}");
+    }
+
+    @Test
+    void readsAccountsOfSession() {
+        api.stubFor(get("/sessions/fake-session").willReturn(okJson("""
+                {"accounts": ["%s"], "access": {"valid_until": "2030-07-14T10:00:00Z"}, "status": "AUTHORIZED"}
+                """.formatted(ACCOUNT))));
+
+        assertThat(client.sessionAccounts("fake-session")).containsExactly(ACCOUNT);
     }
 
     @Test
