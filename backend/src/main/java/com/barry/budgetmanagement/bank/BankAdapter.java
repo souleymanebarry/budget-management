@@ -39,7 +39,8 @@ public interface BankAdapter {
      *
      * @param externalAccountId account id within the current consent
      * @param from              start date, included
-     * @param to                end date, included
+     * @param to                end date, included, or {@code null} for the bank's default, which also returns
+     *                          the operations scheduled in the future
      * @return the transactions, empty if none
      * @throws BankAccessException if the provider is rate limited, the consent expired or the provider is unavailable
      */
