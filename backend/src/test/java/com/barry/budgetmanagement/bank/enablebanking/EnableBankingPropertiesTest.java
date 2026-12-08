@@ -15,7 +15,11 @@ class EnableBankingPropertiesTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withUserConfiguration(EnableBankingConfiguration.class)
-            .withBean(Clock.class, Clock::systemUTC);
+            .withBean(Clock.class, Clock::systemUTC)
+            .withPropertyValues(
+                    "enable-banking.aspsp.name=Fake Bank",
+                    "enable-banking.aspsp.country=FR",
+                    "enable-banking.aspsp.psu-type=personal");
 
     @TempDir
     Path tempDir;
