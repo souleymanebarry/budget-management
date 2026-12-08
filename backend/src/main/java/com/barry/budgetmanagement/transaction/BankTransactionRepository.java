@@ -8,9 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-public interface BankTransactionRepository extends JpaRepository<BankTransaction, UUID> {
-
-    boolean existsByAccountAndStatusAndEntryReference(Account account, TransactionStatus status, String entryReference);
+/**
+ * Transactions of the accounts. Booked ones are inserted with {@link #insertIfAbsent(BankTransaction)} only.
+ */
+public interface BankTransactionRepository extends JpaRepository<BankTransaction, UUID>, BookedTransactionInserter {
 
     List<BankTransaction> findByAccountAndStatusIn(Account account, Collection<TransactionStatus> statuses);
 
