@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -13,7 +14,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 class EnableBankingPropertiesTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withUserConfiguration(EnableBankingConfiguration.class);
+            .withUserConfiguration(EnableBankingConfiguration.class)
+            .withBean(Clock.class, Clock::systemUTC);
 
     @TempDir
     Path tempDir;
