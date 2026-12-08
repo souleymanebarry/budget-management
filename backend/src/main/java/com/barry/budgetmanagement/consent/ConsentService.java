@@ -69,19 +69,23 @@ class ConsentService {
             throw new InvalidConsentStateException();
         }
         FetchedConsent fetched = provider.completeConsent(code);
-        BankConsent consent = consents.save(BankConsent.builder()
-                .provider(provider.provider())
-                .bankName(fetched.bankName())
-                .bankCountry(fetched.bankCountry())
-                .externalSessionId(fetched.externalSessionId())
-                .validUntil(fetched.validUntil())
-                .build());
+        BankConsent consent = save(fetched);
         for (FetchedAccount fetchedAccount : fetched.accounts()) {
             attach(consent, fetchedAccount);
         }
         log.info("Consent recorded: {} account(s) attached, valid until {}",
                 fetched.accounts().size(), fetched.validUntil());
         return new ConsentResult(fetched.validUntil(), fetched.accounts().size());
+    }
+
+    private BankConsent save(FetchedConsent fetched) {
+        return consents.save(BankConsent.builder()
+                .provider(provider.provider())
+                .bankName(fetched.bankName())
+                .bankCountry(fetched.bankCountry())
+                .externalSessionId(fetched.externalSessionId())
+                .validUntil(fetched.validUntil())
+                .build());
     }
 
     private void attach(BankConsent consent, FetchedAccount fetched) {
