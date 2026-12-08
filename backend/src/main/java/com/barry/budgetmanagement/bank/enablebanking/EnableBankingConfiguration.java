@@ -20,26 +20,29 @@ class EnableBankingConfiguration {
     }
 
     /**
-     * JWT factory, on the system clock.
+     * JWT factory.
      *
      * @param properties application id and private key path
+     * @param clock      application clock
      * @return the factory
      */
     @Bean
-    EnableBankingJwtFactory enableBankingJwtFactory(EnableBankingProperties properties) {
-        return new EnableBankingJwtFactory(properties, Clock.systemUTC());
+    EnableBankingJwtFactory enableBankingJwtFactory(EnableBankingProperties properties, Clock clock) {
+        return new EnableBankingJwtFactory(properties, clock);
     }
 
     /**
-     * API client, on the system clock.
+     * API client.
      *
      * @param properties API base URL
      * @param jwtFactory source of the bearer token
+     * @param clock      application clock
      * @return the client
      */
     @Bean
-    EnableBankingClient enableBankingClient(EnableBankingProperties properties, EnableBankingJwtFactory jwtFactory) {
-        return new EnableBankingClient(properties, jwtFactory, Clock.systemUTC());
+    EnableBankingClient enableBankingClient(EnableBankingProperties properties, EnableBankingJwtFactory jwtFactory,
+                                            Clock clock) {
+        return new EnableBankingClient(properties, jwtFactory, clock);
     }
 
     /**
