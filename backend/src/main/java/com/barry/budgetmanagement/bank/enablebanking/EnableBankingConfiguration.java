@@ -1,5 +1,6 @@
 package com.barry.budgetmanagement.bank.enablebanking;
 
+import com.barry.budgetmanagement.bank.BankAdapter;
 import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -39,5 +40,16 @@ class EnableBankingConfiguration {
     @Bean
     EnableBankingClient enableBankingClient(EnableBankingProperties properties, EnableBankingJwtFactory jwtFactory) {
         return new EnableBankingClient(properties, jwtFactory, Clock.systemUTC());
+    }
+
+    /**
+     * Adapter of the La Banque Postale current account, the only bank for now.
+     *
+     * @param client API client
+     * @return the adapter, seen by the rest of the application as a {@link BankAdapter} only
+     */
+    @Bean
+    BankAdapter enableBankingAdapter(EnableBankingClient client) {
+        return new EnableBankingAdapter(client);
     }
 }
