@@ -13,6 +13,14 @@ spring:
     import:
       - optional:file:.env[.properties]
       - optional:file:enable-banking.properties
+  messages:
+    # Texts shown to the user: messages.properties (French). Same apostrophe rule whatever the arguments.
+    always-use-message-format: true
+    # A language without its own file falls back to messages.properties, not to the server language.
+    fallback-to-system-locale: false
+  web:
+    # Language when the request has no Accept-Language header.
+    locale: fr
   jpa:
     open-in-view: false
     hibernate:
