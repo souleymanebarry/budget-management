@@ -14,6 +14,8 @@ import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.BalancesRe
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.ErrorResponse;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.SessionRequest;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.SessionResponse;
+import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.RawTransaction;
+import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.SessionDetails;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.TransactionResource;
 import com.barry.budgetmanagement.bank.enablebanking.EnableBankingApi.TransactionsPage;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -70,6 +72,7 @@ class EnableBankingClient {
     private static final Set<String> UNAVAILABLE_ERRORS = Set.of("ASPSP_ERROR", "ASPSP_TIMEOUT");
 
     private final RestClient restClient;
+    private final JsonMapper mapper;
     private final Clock clock;
 
     /**
@@ -81,7 +84,7 @@ class EnableBankingClient {
      */
     EnableBankingClient(EnableBankingProperties properties, EnableBankingJwtFactory jwtFactory, Clock clock) {
         this.clock = clock;
-        JsonMapper mapper = JsonMapper.builder()
+        this.mapper = JsonMapper.builder()
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
@@ -154,6 +157,23 @@ class EnableBankingClient {
     }
 
     /**
+     * Reads an existing session.
+     *
+     * @param sessionId session id returned when the session was created
+     * @return {@code uid} of the accounts covered by the consent, empty if none
+     * @throws com.barry.budgetmanagement.bank.BankAccessException if the API is rate limited, the consent expired
+     *                                                            or the API is unavailable
+     * @throws EnableBankingApiException                          for any other API error
+     */
+    List<String> sessionAccounts(String sessionId) {
+        SessionDetails response = call("GET /sessions/{id}", () -> restClient.get()
+                .uri("/sessions/{id}", sessionId)
+                .retrieve()
+                .body(SessionDetails.class));
+        return response == null || response.accounts() == null ? List.of() : response.accounts();
+    }
+
+    /**
      * Reads the details of an account.
      *
      * @param accountUid account id, only valid for the current session
@@ -193,13 +213,13 @@ class EnableBankingClient {
      * @param accountUid account id, only valid for the current session
      * @param from       start date
      * @param to         end date, or {@code null} for the bank's default (today and scheduled operations)
-     * @return the transactions of every page, in the bank's order
+     * @return the transactions of every page, in the bank's order, each with its raw JSON
      * @throws com.barry.budgetmanagement.bank.BankAccessException if the API is rate limited, the consent expired
      *                                                            or the API is unavailable
      * @throws EnableBankingApiException                          for any other API error
      * @throws IllegalStateException                              beyond {@value #MAX_PAGES} pages
      */
-    List<TransactionResource> transactions(String accountUid, LocalDate from, LocalDate to) {
+    List<RawTransaction> transactions(String accountUid, LocalDate from, LocalDate to) {
         Objects.requireNonNull(from, "from");
         LocalDate oldest = LocalDate.now(clock).minusDays(MAX_HISTORY_DAYS);
         LocalDate dateFrom = from.isBefore(oldest) ? oldest : from;
@@ -207,7 +227,7 @@ class EnableBankingClient {
             log.debug("Transactions start date moved forward to {} (maximum history: {} days)", dateFrom, MAX_HISTORY_DAYS);
         }
 
-        List<TransactionResource> transactions = new ArrayList<>();
+        List<RawTransaction> transactions = new ArrayList<>();
         String continuationKey = null;
         int pages = 0;
         do {
@@ -223,7 +243,8 @@ class EnableBankingClient {
                 break;
             }
             if (page.transactions() != null) {
-                transactions.addAll(page.transactions());
+                page.transactions().forEach(node -> transactions.add(
+                        new RawTransaction(mapper.treeToValue(node, TransactionResource.class), node.toString())));
             }
             continuationKey = page.continuationKey() == null || page.continuationKey().isBlank()
                     ? null : page.continuationKey();
