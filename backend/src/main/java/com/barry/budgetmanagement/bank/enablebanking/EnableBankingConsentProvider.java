@@ -70,11 +70,7 @@ class EnableBankingConsentProvider implements BankConsentProvider {
     @Override
     public URI startConsent(String state) {
         Aspsp bank = findBank();
-        Duration validity = bank.maximumConsentValidity() == null
-                ? DEFAULT_VALIDITY : Duration.ofSeconds(bank.maximumConsentValidity());
-        OffsetDateTime validUntil = OffsetDateTime.now(clock.withZone(ZoneOffset.UTC))
-                .plus(validity.minus(VALIDITY_MARGIN))
-                .truncatedTo(ChronoUnit.SECONDS);
+        OffsetDateTime validUntil = consentEnd(bank);
         log.info("Starting a consent at {} until {}", bank.name(), validUntil);
         return client.startAuthorization(new AuthRequest(
                 new Access(validUntil),
@@ -84,8 +80,31 @@ class EnableBankingConsentProvider implements BankConsentProvider {
                 aspsp.psuType())).url();
     }
 
+    /**
+     * Ends the consent at the longest validity the bank accepts, minus a margin, to the second.
+     */
+    private OffsetDateTime consentEnd(Aspsp bank) {
+        Duration validity = bank.maximumConsentValidity() == null
+                ? DEFAULT_VALIDITY : Duration.ofSeconds(bank.maximumConsentValidity());
+        return OffsetDateTime.now(clock.withZone(ZoneOffset.UTC))
+                .plus(validity.minus(VALIDITY_MARGIN))
+                .truncatedTo(ChronoUnit.SECONDS);
+    }
+
     @Override
     public FetchedConsent completeConsent(String authorizationCode) {
+        SessionResponse session = createSession(authorizationCode);
+        List<FetchedAccount> accounts = accountsOf(session);
+        AspspReference bank = bankOf(session);
+        log.info("Consent completed: {} account(s) until {}", accounts.size(), session.access().validUntil());
+        return new FetchedConsent(session.sessionId(), bank.name(), bank.country(),
+                session.access().validUntil().toInstant(), accounts);
+    }
+
+    /**
+     * Exchanges the code for a session that has an id and a validity.
+     */
+    private SessionResponse createSession(String authorizationCode) {
         SessionResponse session;
         try {
             session = client.createSession(authorizationCode);
@@ -97,15 +116,28 @@ class EnableBankingConsentProvider implements BankConsentProvider {
                 || session.access().validUntil() == null) {
             throw new IllegalStateException("Enable Banking session without id or validity");
         }
-        List<FetchedAccount> accounts = session.accounts() == null ? List.of() : session.accounts().stream()
+        return session;
+    }
+
+    /**
+     * Converts the accounts of the session, skipping those without a stable key.
+     */
+    private static List<FetchedAccount> accountsOf(SessionResponse session) {
+        if (session.accounts() == null) {
+            return List.of();
+        }
+        return session.accounts().stream()
                 .flatMap(account -> EnableBankingAdapter.toAccount(account.uid(), account).stream())
                 .toList();
-        AspspReference bank = Optional.ofNullable(session.aspsp())
+    }
+
+    /**
+     * Returns the bank named in the session, or the configured one if the session has none.
+     */
+    private AspspReference bankOf(SessionResponse session) {
+        return Optional.ofNullable(session.aspsp())
                 .filter(reference -> reference.name() != null && reference.country() != null)
                 .orElseGet(() -> new AspspReference(aspsp.name(), aspsp.country()));
-        log.info("Consent completed: {} account(s) until {}", accounts.size(), session.access().validUntil());
-        return new FetchedConsent(session.sessionId(), bank.name(), bank.country(),
-                session.access().validUntil().toInstant(), accounts);
     }
 
     /**
