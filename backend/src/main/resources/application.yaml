@@ -37,3 +37,8 @@ enable-banking:
   application-id: ${ENABLE_BANKING_APPLICATION_ID:}
   private-key-path: ${ENABLE_BANKING_PRIVATE_KEY_PATH:}
   redirect-url: ${ENABLE_BANKING_REDIRECT_URL:}
+  # Bank asked for the consent (not secret). Exact name, or a fragment matching a single bank of the country.
+  aspsp:
+    name: Banque Postale
+    country: FR
+    psu-type: personal

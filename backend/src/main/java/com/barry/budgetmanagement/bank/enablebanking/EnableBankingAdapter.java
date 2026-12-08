@@ -81,7 +81,14 @@ class EnableBankingAdapter implements BankAdapter {
 
     // ---------------------------------------------------------------- accounts and balances
 
-    private static Optional<FetchedAccount> toAccount(String uid, AccountResource account) {
+    /**
+     * Maps an account; shared with the consent flow, whose session already holds the accounts.
+     *
+     * @param uid     account id within the current session, used if the resource has none
+     * @param account account resource
+     * @return the account, or empty without {@code identification_hash} or currency
+     */
+    static Optional<FetchedAccount> toAccount(String uid, AccountResource account) {
         if (account == null || isBlank(account.identificationHash())) {
             log.warn("Account skipped: no identification_hash, the only stable key");
             return Optional.empty();

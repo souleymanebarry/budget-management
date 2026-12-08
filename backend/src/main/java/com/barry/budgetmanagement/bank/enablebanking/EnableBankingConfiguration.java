@@ -1,6 +1,7 @@
 package com.barry.budgetmanagement.bank.enablebanking;
 
 import com.barry.budgetmanagement.bank.BankAdapter;
+import com.barry.budgetmanagement.bank.BankConsentProvider;
 import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -10,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  * Wires the Enable Banking adapter: settings, JWT factory and API client.
  */
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(EnableBankingProperties.class)
+@EnableConfigurationProperties({EnableBankingProperties.class, EnableBankingAspspProperties.class})
 class EnableBankingConfiguration {
 
     /**
@@ -54,5 +55,20 @@ class EnableBankingConfiguration {
     @Bean
     BankAdapter enableBankingAdapter(EnableBankingClient client) {
         return new EnableBankingAdapter(client);
+    }
+
+    /**
+     * Consent flow for the configured bank.
+     *
+     * @param client     API client
+     * @param properties redirect URL
+     * @param aspsp      bank to ask the consent for
+     * @param clock      application clock
+     * @return the flow, seen by the rest of the application as a {@link BankConsentProvider} only
+     */
+    @Bean
+    BankConsentProvider enableBankingConsentProvider(EnableBankingClient client, EnableBankingProperties properties,
+                                                     EnableBankingAspspProperties aspsp, Clock clock) {
+        return new EnableBankingConsentProvider(client, properties, aspsp, clock);
     }
 }

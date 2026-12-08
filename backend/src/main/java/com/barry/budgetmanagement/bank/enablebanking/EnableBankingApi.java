@@ -94,8 +94,9 @@ final class EnableBankingApi {
      * @param sessionId session id, used to read or close the session
      * @param accounts  accounts covered by the consent; their {@code uid} is only valid for this session
      * @param access    consent validity ({@code valid_until})
+     * @param aspsp     bank of the consent
      */
-    record SessionResponse(String sessionId, List<AccountResource> accounts, Access access) {
+    record SessionResponse(String sessionId, List<AccountResource> accounts, Access access, AspspReference aspsp) {
     }
 
     /**

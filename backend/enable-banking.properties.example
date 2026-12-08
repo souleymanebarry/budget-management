@@ -11,3 +11,7 @@ enable-banking.private-key-path=
 enable-banking.redirect-url=https://localhost:8443/callback
 # [ENABLE_BANKING_API_BASE_URL]
 #enable-banking.api-base-url=https://api.enablebanking.com
+# Bank asked for the consent: set in application.yaml, override here if needed.
+#enable-banking.aspsp.name=Banque Postale
+#enable-banking.aspsp.country=FR
+#enable-banking.aspsp.psu-type=personal
