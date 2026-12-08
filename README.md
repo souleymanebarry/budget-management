@@ -64,6 +64,12 @@ Secrets locaux, dans `backend/` (fichiers ignorés par git) : copier `enable-ban
 et le chemin de la clé privée (stockée hors du dépôt). Les variables d'environnement `ENABLE_BANKING_*` ont
 priorité. Sans ces secrets, l'application refuse de démarrer ; les tests n'en ont pas besoin.
 
+Consentement bancaire en local (HTTPS sur 8443, l'URL de retour déclarée chez Enable Banking) : générer une
+fois le certificat auto-signé (commande `keytool` en tête de `backend/src/main/resources/application-local.yaml`,
+dossier `backend/local-tls/` ignoré par git), lancer avec le profil `local`
+(`./mvnw spring-boot:run -Dspring-boot.run.profiles=local`), puis ouvrir
+`https://localhost:8443/api/consents/start` et accepter l'avertissement du certificat.
+
 ## Secrets
 
 Aucun secret dans le dépôt. En local, les clés Enable Banking et la configuration sensible sont dans
