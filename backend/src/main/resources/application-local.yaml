@@ -1,0 +1,23 @@
+# Local run over HTTPS on 8443: the redirect URL registered at Enable Banking is
+# https://localhost:8443/callback. Activate with the "local" profile (IntelliJ: Active profiles = local,
+# or ./mvnw spring-boot:run -Dspring-boot.run.profiles=local).
+# Production stays on HTTP behind Nginx, which terminates TLS: this file is not used there.
+#
+# The self-signed keystore is generated once, in backend/ (local-tls/ is ignored by git):
+#   mkdir -p local-tls && keytool -genkeypair -alias local -keyalg RSA -keysize 2048 -validity 825 \
+#     -storetype PKCS12 -keystore local-tls/keystore.p12 -storepass changeit \
+#     -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1"
+server:
+  port: 8443
+  ssl:
+    bundle: local
+
+spring:
+  ssl:
+    bundle:
+      jks:
+        local:
+          keystore:
+            location: file:local-tls/keystore.p12
+            password: ${LOCAL_TLS_KEYSTORE_PASSWORD:changeit}
+            type: PKCS12
