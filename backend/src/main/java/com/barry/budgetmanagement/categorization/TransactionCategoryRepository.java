@@ -1,5 +1,7 @@
 package com.barry.budgetmanagement.categorization;
 
+import com.barry.budgetmanagement.transaction.BankTransaction;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,4 +17,23 @@ public interface TransactionCategoryRepository extends JpaRepository<Transaction
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from TransactionCategory c where c.origin = com.barry.budgetmanagement.categorization.CategorizationOrigin.RULE")
     int deleteAllAssignedByRules();
+
+    /**
+     * Transactions of an account that have no category yet, rule or manual.
+     */
+    @Query("""
+            select t from BankTransaction t
+            where t.account.id = :accountId
+              and not exists (select 1 from TransactionCategory c where c.transaction = t)
+            """)
+    List<BankTransaction> findUncategorized(UUID accountId);
+
+    /**
+     * Deletes the categories assigned by a rule, before deleting the rule.
+     *
+     * @return the number of deleted assignments
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from TransactionCategory c where c.rule.id = :ruleId")
+    int deleteAllAssignedBy(UUID ruleId);
 }
