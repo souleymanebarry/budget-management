@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategorizationService {
 
     private final RuleRepository rules;
+    private final CategoryRepository categories;
     private final TransactionCategoryRepository assignments;
     private final AccountRepository accounts;
     private final ApplicationEventPublisher events;
@@ -65,6 +66,29 @@ public class CategorizationService {
         rules.flush();
         int categorized = categorizeAll();
         log.info("Rule deleted: {} assignment(s) removed, {} transaction(s) categorized again", removed, categorized);
+    }
+
+    /**
+     * Creates a rule, then replays the rules so that it applies to the whole history. Manual corrections are
+     * kept.
+     *
+     * @return the stored rule
+     * @throws CategorizationNotFoundException if the category does not exist
+     * @throws InvalidRuleException            if the rule has no condition or one could not be evaluated
+     */
+    @Transactional
+    public Rule createRule(RuleDraft draft) {
+        Category category = categories.findById(draft.categoryId())
+                .orElseThrow(() -> new CategorizationNotFoundException("Category", draft.categoryId()));
+        Rule rule;
+        try {
+            rule = draft.toRule(category);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidRuleException(e.getMessage(), e);
+        }
+        Rule stored = rules.saveAndFlush(rule);
+        replay();
+        return stored;
     }
 
     private int categorizeAll() {

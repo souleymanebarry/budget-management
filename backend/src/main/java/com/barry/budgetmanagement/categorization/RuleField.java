@@ -33,7 +33,8 @@ public enum RuleField {
     }
 
     /**
-     * Refuses a condition that could never be evaluated, so that an invalid rule cannot exist.
+     * Refuses a condition that could never be evaluated, so that an invalid rule cannot exist. Messages never
+     * hold the value: it may come from a real label.
      *
      * @throws IllegalArgumentException if the operator does not apply to this field, or the value is not one
      *                                  this field can be compared to
@@ -46,7 +47,7 @@ public enum RuleField {
             case LABEL, OPERATION_TYPE -> {
                 // A value without letters would match every label once normalized.
                 if (LabelNormalizer.normalize(value).isEmpty()) {
-                    throw new IllegalArgumentException(this + " value has no word left once normalized: " + value);
+                    throw new IllegalArgumentException(this + " value has no word left once normalized");
                 }
             }
             case DIRECTION -> direction(value);
@@ -58,7 +59,7 @@ public enum RuleField {
         try {
             return Direction.valueOf(value.strip().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("DIRECTION value is neither DEBIT nor CREDIT: " + value, e);
+            throw new IllegalArgumentException("DIRECTION value is neither DEBIT nor CREDIT", e);
         }
     }
 
@@ -67,10 +68,10 @@ public enum RuleField {
         try {
             amount = new BigDecimal(value.strip());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("AMOUNT value is not a number: " + value, e);
+            throw new IllegalArgumentException("AMOUNT value is not a number", e);
         }
         if (amount.signum() < 0) {
-            throw new IllegalArgumentException("AMOUNT value must be positive, the sign is given by DIRECTION: " + value);
+            throw new IllegalArgumentException("AMOUNT value must be positive, the sign is given by DIRECTION");
         }
         return amount;
     }
