@@ -53,6 +53,8 @@ enable-banking:
 
 # Bank sync (see SyncProperties).
 sync:
+  # Every 6 hours, Paris time (second minute hour day month weekday). "-" disables the automatic sync.
+  cron: "0 0 */6 * * *"
   # Retries of a bank call that failed with a transient error (timeout, 5xx, connector down).
   retry:
     max-retries: 2
