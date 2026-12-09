@@ -48,8 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @DataJpaTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-@Import({TestcontainersConfiguration.class, SyncService.class, SyncLock.class,
-        SyncServiceIntegrationTest.FakeBankConfiguration.class})
+@Import({TestcontainersConfiguration.class, SyncConfiguration.class, SyncService.class, SyncFetcher.class,
+        SyncLock.class, SyncServiceIntegrationTest.FakeBankConfiguration.class})
 @ActiveProfiles("test")
 class SyncServiceIntegrationTest {
 
@@ -181,6 +181,8 @@ class SyncServiceIntegrationTest {
         SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.RATE_LIMITED);
+        // Not retried: the next scheduled sync will try again.
+        assertThat(bank.windows).hasSize(1);
         assertThat(consents.findAll()).singleElement()
                 .satisfies(consent -> assertThat(consent.getStatus()).isEqualTo(ConsentStatus.ACTIVE));
     }
@@ -208,6 +210,29 @@ class SyncServiceIntegrationTest {
 
         assertThat(result).extracting(SyncRun::getStatus).containsExactly(SyncStatus.FAILED, SyncStatus.SUCCESS);
         assertThat(transactions.findByAccountAndStatusIn(second, List.of(TransactionStatus.BOOKED))).hasSize(1);
+    }
+
+    @Test
+    void retriesTransientFailureThenSucceeds() {
+        bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY));
+        bank.transientFailures = 2;
+
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(run.getStatus()).isEqualTo(SyncStatus.SUCCESS);
+        assertThat(bank.windows).hasSize(3);
+        assertThat(transactions.count()).isEqualTo(1);
+    }
+
+    @Test
+    void givesUpAfterRetries() {
+        bank.failure = new BankUnavailableException("fake outage", null);
+
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(run.getStatus()).isEqualTo(SyncStatus.FAILED);
+        // First attempt and the two retries of application-test.yaml.
+        assertThat(bank.windows).hasSize(3);
     }
 
     @Test
@@ -294,6 +319,7 @@ class SyncServiceIntegrationTest {
         List<FetchedTransaction> transactions = List.of();
         RuntimeException failure;
         String failingAccount;
+        int transientFailures;
         Runnable duringFetch;
         final List<Window> windows = new ArrayList<>();
 
@@ -301,6 +327,7 @@ class SyncServiceIntegrationTest {
             transactions = List.of();
             failure = null;
             failingAccount = null;
+            transientFailures = 0;
             duringFetch = null;
             windows.clear();
         }
@@ -327,6 +354,10 @@ class SyncServiceIntegrationTest {
                 Runnable task = duringFetch;
                 duringFetch = null;
                 task.run();
+            }
+            if (transientFailures > 0) {
+                transientFailures--;
+                throw new BankUnavailableException("fake transient outage", null);
             }
             if (failure != null) {
                 throw failure;

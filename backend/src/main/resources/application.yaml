@@ -50,3 +50,11 @@ enable-banking:
     name: Banque Postale
     country: FR
     psu-type: personal
+
+# Bank sync (see SyncProperties).
+sync:
+  # Retries of a bank call that failed with a transient error (timeout, 5xx, connector down).
+  retry:
+    max-retries: 2
+    delay: 5s
+    multiplier: 2

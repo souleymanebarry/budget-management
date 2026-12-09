@@ -15,3 +15,8 @@ enable-banking:
   # Relative to backend/, the working directory of Maven and IntelliJ.
   private-key-path: src/test/resources/enable-banking/fake-private-key.txt
   redirect-url: https://localhost:8443/callback
+
+# No wait between retries during the tests.
+sync:
+  retry:
+    delay: 0s
