@@ -4,29 +4,26 @@ import com.barry.budgetmanagement.account.Account;
 import com.barry.budgetmanagement.account.AccountRepository;
 import com.barry.budgetmanagement.account.Balance;
 import com.barry.budgetmanagement.account.BalanceRepository;
-import com.barry.budgetmanagement.account.BankProvider;
 import com.barry.budgetmanagement.bank.BankAccessException;
-import com.barry.budgetmanagement.bank.BankAdapter;
 import com.barry.budgetmanagement.bank.BankConsentExpiredException;
 import com.barry.budgetmanagement.bank.BankRateLimitedException;
 import com.barry.budgetmanagement.bank.FetchedBalance;
 import com.barry.budgetmanagement.bank.FetchedTransaction;
+import com.barry.budgetmanagement.sync.SyncFetcher.Fetched;
 import com.barry.budgetmanagement.transaction.BankTransaction;
 import com.barry.budgetmanagement.transaction.BankTransactionRepository;
 import com.barry.budgetmanagement.transaction.TransactionStatus;
+
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.EnumSet;
+
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -35,9 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Synchronizes the transactions and the balance of each account, without duplicates.
  *
  * <ul>
- *   <li>Each call asks for a sliding window of {@value #WINDOW_DAYS} days, never from the last known date:
- *       booked transactions show up the next day with a past booking date. No end date is sent, so that the
- *       bank also returns the operations scheduled in the future.</li>
+ *   <li>The bank is read by {@link SyncFetcher}: sliding window, retries of transient errors.</li>
  *   <li>Booked transactions are deduplicated by their entry reference; pending and scheduled ones have none
  *       and are deleted, then reinserted from the latest answer.</li>
  *   <li>The bank is read before any database transaction. The data and the success of the sync are then
@@ -51,16 +46,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class SyncService {
 
-    /**
-     * Days of the sliding window, before today.
-     */
-    static final int WINDOW_DAYS = 7;
-
-    private static final ZoneId BANK_ZONE = ZoneId.of("Europe/Paris");
     private static final Set<TransactionStatus> REPLACED = EnumSet.of(TransactionStatus.PENDING,
             TransactionStatus.SCHEDULED);
 
-    private final Map<BankProvider, BankAdapter> adapters;
+    private final SyncFetcher fetcher;
     private final SyncLock lock;
     private final AccountRepository accounts;
     private final BankTransactionRepository transactions;
@@ -72,20 +61,19 @@ public class SyncService {
     /**
      * Creates the service.
      *
-     * @param adapters     one adapter per data provider
+     * @param fetcher      reader of the bank
      * @param lock         lock preventing two syncs of the same account at the same time
      * @param accounts     account repository
      * @param transactions transaction repository
      * @param balances     balance repository
      * @param runs         sync state repository
      * @param transaction  transaction boundaries, one per step
-     * @param clock        clock of the window and of the timestamps
+     * @param clock        clock of the timestamps
      */
-    SyncService(List<BankAdapter> adapters, SyncLock lock, AccountRepository accounts,
+    SyncService(SyncFetcher fetcher, SyncLock lock, AccountRepository accounts,
                 BankTransactionRepository transactions, BalanceRepository balances, SyncRunRepository runs,
                 TransactionTemplate transaction, Clock clock) {
-        this.adapters = adapters.stream().collect(Collectors.toUnmodifiableMap(BankAdapter::provider,
-                Function.identity()));
+        this.fetcher = fetcher;
         this.lock = lock;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -140,23 +128,11 @@ public class SyncService {
         UUID runId = transaction.execute(status -> runs.save(SyncRun.builder()
                 .account(account).triggerType(trigger).startedAt(clock.instant()).build()).getId());
         try {
-            Fetched fetched = fetch(account);
+            Fetched fetched = fetcher.fetch(account);
             return transaction.execute(status -> store(runId, account.getId(), fetched));
         } catch (RuntimeException e) {
             return transaction.execute(status -> recordFailure(runId, e));
         }
-    }
-
-    private Fetched fetch(Account account) {
-        BankAdapter adapter = adapters.get(account.getProvider());
-        if (adapter == null) {
-            throw new IllegalStateException("No bank adapter for " + account.getProvider());
-        }
-        LocalDate from = LocalDate.now(clock.withZone(BANK_ZONE)).minusDays(WINDOW_DAYS);
-        List<FetchedTransaction> fetchedTransactions = adapter.fetchTransactions(account.getExternalAccountId(),
-                from, null);
-        List<FetchedBalance> fetchedBalances = adapter.fetchBalances(account.getExternalAccountId());
-        return new Fetched(fetchedTransactions, fetchedBalances);
     }
 
     private SyncRun store(UUID runId, UUID accountId, Fetched fetched) {
@@ -223,8 +199,5 @@ public class SyncService {
      */
     private static String describe(RuntimeException e) {
         return e instanceof BankAccessException ? e.getMessage() : e.getClass().getName();
-    }
-
-    private record Fetched(List<FetchedTransaction> transactions, List<FetchedBalance> balances) {
     }
 }
