@@ -6,11 +6,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Wires the sync: settings and retries of the bank calls.
+ * Wires the sync: settings, retries of the bank calls and the scheduled task.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableScheduling
 @EnableConfigurationProperties(SyncProperties.class)
 class SyncConfiguration {
 
