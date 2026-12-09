@@ -45,6 +45,7 @@ public class RuleCondition {
     private String value;
 
     RuleCondition(@NonNull Rule rule, @NonNull RuleField field, @NonNull RuleOperator operator, @NonNull String value) {
+        field.check(operator, value);
         this.rule = rule;
         this.field = field;
         this.operator = operator;
