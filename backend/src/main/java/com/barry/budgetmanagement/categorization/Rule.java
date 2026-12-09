@@ -73,6 +73,12 @@ public class Rule {
         this.enabled = true;
     }
 
+    /**
+     * Adds a condition, all of them having to match.
+     *
+     * @throws IllegalArgumentException if the operator does not apply to the field or the value is invalid
+     *                                  (see {@link RuleField})
+     */
     public Rule addCondition(RuleField field, RuleOperator operator, String value) {
         conditions.add(new RuleCondition(this, field, operator, value));
         return this;
