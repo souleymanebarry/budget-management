@@ -19,8 +19,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -41,6 +43,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>The bank is read before any database transaction. The data and the success of the sync are then
  *       written in one transaction: a failure leaves the stored data untouched, and the sync can be run
  *       again. The state of every sync is kept, failed ones included.</li>
+ *   <li>Two syncs of the same account never run at the same time ({@link SyncLock}): the second one is
+ *       skipped, not queued.</li>
  * </ul>
  */
 @Log4j2
@@ -57,6 +61,7 @@ public class SyncService {
             TransactionStatus.SCHEDULED);
 
     private final Map<BankProvider, BankAdapter> adapters;
+    private final SyncLock lock;
     private final AccountRepository accounts;
     private final BankTransactionRepository transactions;
     private final BalanceRepository balances;
@@ -68,6 +73,7 @@ public class SyncService {
      * Creates the service.
      *
      * @param adapters     one adapter per data provider
+     * @param lock         lock preventing two syncs of the same account at the same time
      * @param accounts     account repository
      * @param transactions transaction repository
      * @param balances     balance repository
@@ -75,10 +81,12 @@ public class SyncService {
      * @param transaction  transaction boundaries, one per step
      * @param clock        clock of the window and of the timestamps
      */
-    SyncService(List<BankAdapter> adapters, AccountRepository accounts, BankTransactionRepository transactions,
-                BalanceRepository balances, SyncRunRepository runs, TransactionTemplate transaction, Clock clock) {
+    SyncService(List<BankAdapter> adapters, SyncLock lock, AccountRepository accounts,
+                BankTransactionRepository transactions, BalanceRepository balances, SyncRunRepository runs,
+                TransactionTemplate transaction, Clock clock) {
         this.adapters = adapters.stream().collect(Collectors.toUnmodifiableMap(BankAdapter::provider,
                 Function.identity()));
+        this.lock = lock;
         this.accounts = accounts;
         this.transactions = transactions;
         this.balances = balances;
@@ -92,24 +100,43 @@ public class SyncService {
      * not stop the others.
      *
      * @param trigger what started the sync
-     * @return the state of each sync
+     * @return the state of each sync, and the accounts skipped because already being synchronized
      */
-    public List<SyncRun> syncAll(SyncTrigger trigger) {
+    public SyncOutcome syncAll(SyncTrigger trigger) {
         List<Account> syncable = accounts.findSyncable(clock.instant());
         if (syncable.isEmpty()) {
             log.warn("No account to sync: no active consent");
         }
-        return syncable.stream().map(account -> sync(account, trigger)).toList();
+        List<SyncRun> done = new ArrayList<>();
+        int alreadyRunning = 0;
+        for (Account account : syncable) {
+            Optional<SyncRun> run = sync(account, trigger);
+            if (run.isPresent()) {
+                done.add(run.get());
+            } else {
+                alreadyRunning++;
+            }
+        }
+        return new SyncOutcome(done, alreadyRunning);
     }
 
     /**
-     * Synchronizes one account. Never throws: a failure is recorded in the returned state.
+     * Synchronizes one account, unless a sync of it is already running. A bank failure is not thrown: it is
+     * recorded in the returned state.
      *
      * @param account account attached to an active consent
      * @param trigger what started the sync
-     * @return the state of the sync
+     * @return the state of the sync, or empty if a sync of the account was already running
      */
-    public SyncRun sync(Account account, SyncTrigger trigger) {
+    public Optional<SyncRun> sync(Account account, SyncTrigger trigger) {
+        Optional<SyncRun> run = lock.runIfFree(account.getId(), () -> syncLocked(account, trigger));
+        if (run.isEmpty()) {
+            log.info("Sync skipped: a sync of the account is already running");
+        }
+        return run;
+    }
+
+    private SyncRun syncLocked(Account account, SyncTrigger trigger) {
         UUID runId = transaction.execute(status -> runs.save(SyncRun.builder()
                 .account(account).triggerType(trigger).startedAt(clock.instant()).build()).getId());
         try {

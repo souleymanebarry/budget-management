@@ -29,6 +29,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @DataJpaTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-@Import({TestcontainersConfiguration.class, SyncService.class, SyncServiceIntegrationTest.FakeBankConfiguration.class})
+@Import({TestcontainersConfiguration.class, SyncService.class, SyncLock.class,
+        SyncServiceIntegrationTest.FakeBankConfiguration.class})
 @ActiveProfiles("test")
 class SyncServiceIntegrationTest {
 
@@ -90,7 +92,7 @@ class SyncServiceIntegrationTest {
                 pending("8.90"),
                 scheduled("45.00", TODAY.plusDays(5)));
 
-        SyncRun run = service.sync(account, SyncTrigger.MANUAL);
+        SyncRun run = service.sync(account, SyncTrigger.MANUAL).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.SUCCESS);
         assertThat(run.getFetchedCount()).isEqualTo(4);
@@ -110,7 +112,7 @@ class SyncServiceIntegrationTest {
     @Test
     void nextSyncAddsNoDuplicateAndReplacesPending() {
         bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY.minusDays(2)), pending("8.90"));
-        service.sync(account, SyncTrigger.SCHEDULED);
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
         // Next call: the pending one is now booked under a new reference and amount, a late booking appears
         // with a past date, and the first booked one has left the window.
         bank.transactions = List.of(
@@ -118,7 +120,7 @@ class SyncServiceIntegrationTest {
                 booked("fake-ref-3", "5.00", TODAY.minusDays(3)),
                 pending("20.00"));
 
-        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED);
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getInsertedCount()).isEqualTo(2);
         assertThat(referencesOf(TransactionStatus.BOOKED))
@@ -130,9 +132,9 @@ class SyncServiceIntegrationTest {
     @Test
     void replayedSyncChangesNothing() {
         bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY), pending("8.90"));
-        service.sync(account, SyncTrigger.SCHEDULED);
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
-        SyncRun replay = service.sync(account, SyncTrigger.MANUAL);
+        SyncRun replay = service.sync(account, SyncTrigger.MANUAL).orElseThrow();
 
         assertThat(replay.getStatus()).isEqualTo(SyncStatus.SUCCESS);
         assertThat(replay.getInsertedCount()).isZero();
@@ -142,10 +144,10 @@ class SyncServiceIntegrationTest {
     @Test
     void bankFailureKeepsDataAndRecordsState() {
         bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY), pending("8.90"));
-        service.sync(account, SyncTrigger.SCHEDULED);
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
         bank.failure = new BankUnavailableException("fake outage", null);
 
-        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED);
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.FAILED);
         assertThat(run.getErrorMessage()).isEqualTo("fake outage");
@@ -158,11 +160,11 @@ class SyncServiceIntegrationTest {
     @Test
     void storageFailureRollsBackWholeSyncAndKeepsNoValue() {
         bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY), pending("8.90"));
-        service.sync(account, SyncTrigger.SCHEDULED);
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
         // Too long for the currency column: the database refuses it after the pending ones were deleted.
         bank.transactions = List.of(pending("3.00"), booked("fake-ref-2", "7.00", TODAY, "EUROS"));
 
-        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED);
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.FAILED);
         assertThat(run.getErrorMessage()).doesNotContain("fake-ref", "EUROS");
@@ -176,7 +178,7 @@ class SyncServiceIntegrationTest {
     void rateLimitIsNotAFailure() {
         bank.failure = new BankRateLimitedException("fake rate limit", null);
 
-        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED);
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.RATE_LIMITED);
         assertThat(consents.findAll()).singleElement()
@@ -187,12 +189,12 @@ class SyncServiceIntegrationTest {
     void expiredConsentIsMarkedAndNoLongerSynced() {
         bank.failure = new BankConsentExpiredException("fake expiry", null);
 
-        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED);
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
 
         assertThat(run.getStatus()).isEqualTo(SyncStatus.FAILED);
         assertThat(consents.findAll()).singleElement()
                 .satisfies(consent -> assertThat(consent.getStatus()).isEqualTo(ConsentStatus.EXPIRED));
-        assertThat(service.syncAll(SyncTrigger.SCHEDULED)).isEmpty();
+        assertThat(service.syncAll(SyncTrigger.SCHEDULED).runs()).isEmpty();
     }
 
     @Test
@@ -202,10 +204,39 @@ class SyncServiceIntegrationTest {
         bank.failingAccount = account.getExternalAccountId();
         bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY));
 
-        List<SyncRun> result = service.syncAll(SyncTrigger.SCHEDULED);
+        List<SyncRun> result = service.syncAll(SyncTrigger.SCHEDULED).runs();
 
         assertThat(result).extracting(SyncRun::getStatus).containsExactly(SyncStatus.FAILED, SyncStatus.SUCCESS);
         assertThat(transactions.findByAccountAndStatusIn(second, List.of(TransactionStatus.BOOKED))).hasSize(1);
+    }
+
+    @Test
+    void skipsAccountAlreadyBeingSynchronizedThenReleasesIt() {
+        List<Optional<SyncRun>> concurrent = new ArrayList<>();
+        // While the first sync holds the lock, a second one starts (e.g. the refresh button).
+        bank.duringFetch = () -> concurrent.add(service.sync(account, SyncTrigger.MANUAL));
+
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(run.getStatus()).isEqualTo(SyncStatus.SUCCESS);
+        assertThat(concurrent).containsExactly(Optional.empty());
+        assertThat(runs.count()).isEqualTo(1);
+        bank.duringFetch = null;
+        assertThat(service.sync(account, SyncTrigger.MANUAL)).isPresent();
+    }
+
+    @Test
+    void syncAllReportsAccountsAlreadyBeingSynchronized() {
+        List<SyncOutcome> concurrent = new ArrayList<>();
+        bank.duringFetch = () -> concurrent.add(service.syncAll(SyncTrigger.MANUAL));
+
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(concurrent).singleElement().satisfies(outcome -> {
+            assertThat(outcome.runs()).isEmpty();
+            assertThat(outcome.alreadyRunning()).isEqualTo(1);
+            assertThat(outcome.onlyAlreadyRunning()).isTrue();
+        });
     }
 
     private Account accountWithConsent(String key, Instant validUntil) {
@@ -263,12 +294,14 @@ class SyncServiceIntegrationTest {
         List<FetchedTransaction> transactions = List.of();
         RuntimeException failure;
         String failingAccount;
+        Runnable duringFetch;
         final List<Window> windows = new ArrayList<>();
 
         void reset() {
             transactions = List.of();
             failure = null;
             failingAccount = null;
+            duringFetch = null;
             windows.clear();
         }
 
@@ -290,6 +323,11 @@ class SyncServiceIntegrationTest {
         @Override
         public List<FetchedTransaction> fetchTransactions(String externalAccountId, LocalDate from, LocalDate to) {
             windows.add(new Window(externalAccountId, from, to));
+            if (duringFetch != null) {
+                Runnable task = duringFetch;
+                duringFetch = null;
+                task.run();
+            }
             if (failure != null) {
                 throw failure;
             }
