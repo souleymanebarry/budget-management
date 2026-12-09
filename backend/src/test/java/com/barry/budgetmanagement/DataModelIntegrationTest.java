@@ -208,7 +208,7 @@ class DataModelIntegrationTest {
 
     @Test
     void replayingRulesKeepsManualCorrections() {
-        Category category = categories.save(category("Transport", CategoryKind.STANDARD));
+        Category category = categories.save(category("Fake transport", CategoryKind.STANDARD));
         Rule rule = rules.save(rule("Test transport", 1, category)
                 .addCondition(RuleField.LABEL, RuleOperator.CONTAINS, "test transport"));
         BankTransaction byRule = transactions.save(booked("REF000000004").build());
