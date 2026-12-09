@@ -1,0 +1,169 @@
+package com.barry.budgetmanagement.categorization;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+// The consent advice needs beans outside this slice.
+@WebMvcTest(value = {TransactionCategoryController.class, RuleController.class},
+        excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX,
+                pattern = "com\\.barry\\.budgetmanagement\\.consent\\..*"))
+class CategorizationControllersTest {
+
+    private static final UUID TRANSACTION = UUID.fromString("00000000-0000-7000-8000-000000000001");
+    private static final UUID CATEGORY = UUID.fromString("00000000-0000-7000-8000-000000000002");
+    private static final String CORRECTION = "{\"categoryId\": \"" + CATEGORY + "\"}";
+    private static final String RULE = """
+            {"name": "Fake shop", "priority": 10, "categoryId": "%s",
+             "conditions": [{"field": "LABEL", "operator": "EQUALS", "value": "ACHAT CB FAKE SHOP"}]}
+            """.formatted(CATEGORY);
+
+    @Autowired
+    MockMvc mvc;
+
+    @MockitoBean
+    CorrectionService corrections;
+    @MockitoBean
+    CategorizationService categorization;
+
+    @Test
+    void correctionAnswersProposedRule() throws Exception {
+        RuleDraft draft = new RuleDraft("ACHAT CB FAKE SHOP", 10, CATEGORY,
+                List.of(new RuleDraft.Condition(RuleField.LABEL, RuleOperator.EQUALS, "ACHAT CB FAKE SHOP")));
+        when(corrections.correct(TRANSACTION, CATEGORY)).thenReturn(Optional.of(new RuleProposal(draft, 3, 2)));
+
+        mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
+                        .contentType(MediaType.APPLICATION_JSON).content(CORRECTION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposedRule.rule.priority").value(10))
+                .andExpect(jsonPath("$.proposedRule.rule.conditions[0].field").value("LABEL"))
+                .andExpect(jsonPath("$.proposedRule.matching").value(3))
+                .andExpect(jsonPath("$.proposedRule.changing").value(2));
+    }
+
+    @Test
+    void correctionWithoutProposal() throws Exception {
+        when(corrections.correct(TRANSACTION, CATEGORY)).thenReturn(Optional.empty());
+
+        mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
+                        .contentType(MediaType.APPLICATION_JSON).content(CORRECTION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposedRule").isEmpty());
+    }
+
+    @Test
+    void correctionOfMissingTransactionIs404() throws Exception {
+        when(corrections.correct(TRANSACTION, CATEGORY))
+                .thenThrow(new CategorizationNotFoundException("Transaction", TRANSACTION));
+
+        mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
+                        .contentType(MediaType.APPLICATION_JSON).content(CORRECTION))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void correctionOfPendingTransactionIs409() throws Exception {
+        when(corrections.correct(TRANSACTION, CATEGORY))
+                .thenThrow(new TransactionNotCorrectableException("Transaction PENDING"));
+
+        mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
+                        .contentType(MediaType.APPLICATION_JSON).content(CORRECTION))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void correctionWithoutCategoryIs400() throws Exception {
+        mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(corrections);
+    }
+
+    @Test
+    void removingCorrectionIs204() throws Exception {
+        mvc.perform(delete("/api/transactions/{id}/category", TRANSACTION))
+                .andExpect(status().isNoContent());
+        verify(corrections).uncorrect(TRANSACTION);
+    }
+
+    @Test
+    void removingCorrectionOfMissingTransactionIs404() throws Exception {
+        doThrow(new CategorizationNotFoundException("Transaction", TRANSACTION)).when(corrections).uncorrect(TRANSACTION);
+
+        mvc.perform(delete("/api/transactions/{id}/category", TRANSACTION))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void ruleCreationIs201WithLocation() throws Exception {
+        Rule rule = mock(Rule.class);
+        Category category = mock(Category.class);
+        UUID ruleId = UUID.fromString("00000000-0000-7000-8000-000000000003");
+        when(category.getId()).thenReturn(CATEGORY);
+        when(rule.getId()).thenReturn(ruleId);
+        when(rule.getName()).thenReturn("Fake shop");
+        when(rule.getPriority()).thenReturn(10);
+        when(rule.getCategory()).thenReturn(category);
+        when(rule.isEnabled()).thenReturn(true);
+        when(rule.getConditions()).thenReturn(List.of());
+        when(categorization.createRule(any())).thenReturn(rule);
+
+        mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON).content(RULE))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/rules/" + ruleId))
+                .andExpect(jsonPath("$.id").value(ruleId.toString()))
+                .andExpect(jsonPath("$.categoryId").value(CATEGORY.toString()));
+        verify(categorization).createRule(new RuleDraft("Fake shop", 10, CATEGORY,
+                List.of(new RuleDraft.Condition(RuleField.LABEL, RuleOperator.EQUALS, "ACHAT CB FAKE SHOP"))));
+    }
+
+    @Test
+    void invalidRuleIs400() throws Exception {
+        when(categorization.createRule(any())).thenThrow(new InvalidRuleException("AMOUNT does not support CONTAINS",
+                new IllegalArgumentException()));
+
+        mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON).content(RULE))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("AMOUNT does not support CONTAINS"));
+    }
+
+    @Test
+    void ruleWithoutConditionIs400() throws Exception {
+        mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Fake\", \"priority\": 10, \"categoryId\": \"" + CATEGORY
+                                + "\", \"conditions\": []}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(categorization);
+    }
+
+    @Test
+    void ruleOnMissingCategoryIs404() throws Exception {
+        when(categorization.createRule(any())).thenThrow(new CategorizationNotFoundException("Category", CATEGORY));
+
+        mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON).content(RULE))
+                .andExpect(status().isNotFound());
+    }
+}
