@@ -67,4 +67,14 @@ public class TransactionCategory {
     public static TransactionCategory manual(@NonNull BankTransaction transaction, @NonNull Category category, @NonNull Instant assignedAt) {
         return new TransactionCategory(transaction, category, CategorizationOrigin.MANUAL, null, assignedAt);
     }
+
+    /**
+     * Replaces the category by a manual one: kept when rules are replayed.
+     */
+    void correct(@NonNull Category category, @NonNull Instant assignedAt) {
+        this.category = category;
+        this.origin = CategorizationOrigin.MANUAL;
+        this.rule = null;
+        this.assignedAt = assignedAt;
+    }
 }

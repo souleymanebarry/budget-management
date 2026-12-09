@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Domain event: rules assigned a category to transactions of an account. Lets budgets and alerts react
+ * Domain event: rules or a manual correction assigned a category to transactions of an account. Lets budgets and alerts react
  * without categorization knowing them.
  *
  * <p>Same delivery as {@code TransactionsSynchronized}: identifiers only, published in the transaction that
