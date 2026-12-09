@@ -138,27 +138,49 @@ public class SyncService {
     private SyncRun store(UUID runId, UUID accountId, Fetched fetched) {
         Account account = accounts.findAndLockById(accountId).orElseThrow();
         SyncRun run = runs.findById(runId).orElseThrow();
+        StoredCounts counts = replaceTransactions(account, run, fetched.transactions());
+        saveBalances(account, run, fetched.balances());
+        run.succeed(clock.instant(), fetched.transactions().size(), counts.inserted(), counts.replaced());
+        log.info("Sync done: {} transaction(s) fetched, {} new booked, {} pending or scheduled, {} balance(s)",
+                fetched.transactions().size(), counts.inserted(), counts.replaced(), fetched.balances().size());
+        return runs.save(run);
+    }
+
+    /**
+     * Deletes the pending and scheduled transactions of the account, inserts the booked ones not stored yet,
+     * then reinserts the pending and scheduled ones of the latest answer.
+     */
+    private StoredCounts replaceTransactions(Account account, SyncRun run, List<FetchedTransaction> received) {
         transactions.deleteByAccountAndStatusIn(account, REPLACED);
         int inserted = 0;
         int replaced = 0;
-        for (FetchedTransaction received : fetched.transactions()) {
-            BankTransaction stored = toTransaction(account, run, received);
-            if (received.status() == TransactionStatus.BOOKED) {
-                inserted += transactions.insertIfAbsent(stored) ? 1 : 0;
-            } else {
+        for (FetchedTransaction transaction : received) {
+            BankTransaction stored = toTransaction(account, run, transaction);
+            if (transaction.status() != TransactionStatus.BOOKED) {
                 transactions.save(stored);
                 replaced++;
+            } else if (transactions.insertIfAbsent(stored)) {
+                inserted++;
             }
         }
+        return new StoredCounts(inserted, replaced);
+    }
+
+    /**
+     * Saves the balances, timestamped with the sync time: the bank gives none.
+     */
+    private void saveBalances(Account account, SyncRun run, List<FetchedBalance> received) {
         Instant observedAt = clock.instant();
-        for (FetchedBalance balance : fetched.balances()) {
-            balances.save(Balance.builder().account(account).syncRun(run).balanceType(balance.balanceType())
-                    .amount(balance.amount()).currency(balance.currency()).observedAt(observedAt).build());
+        for (FetchedBalance balance : received) {
+            balances.save(Balance.builder()
+                    .account(account)
+                    .syncRun(run)
+                    .balanceType(balance.balanceType())
+                    .amount(balance.amount())
+                    .currency(balance.currency())
+                    .observedAt(observedAt)
+                    .build());
         }
-        run.succeed(clock.instant(), fetched.transactions().size(), inserted, replaced);
-        log.info("Sync done: {} transaction(s) fetched, {} new booked, {} pending or scheduled, {} balance(s)",
-                fetched.transactions().size(), inserted, replaced, fetched.balances().size());
-        return runs.save(run);
     }
 
     private static BankTransaction toTransaction(Account account, SyncRun run, FetchedTransaction received) {
@@ -199,5 +221,14 @@ public class SyncService {
      */
     private static String describe(RuntimeException e) {
         return e instanceof BankAccessException ? e.getMessage() : e.getClass().getName();
+    }
+
+    /**
+     * Transactions written by a sync.
+     *
+     * @param inserted new booked transactions
+     * @param replaced pending and scheduled transactions reinserted
+     */
+    private record StoredCounts(int inserted, int replaced) {
     }
 }
