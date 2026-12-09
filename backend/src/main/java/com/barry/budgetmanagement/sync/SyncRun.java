@@ -19,6 +19,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
 /**
  * State of one synchronization, kept whatever its outcome.
@@ -27,7 +28,7 @@ import org.hibernate.annotations.UuidGenerator;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "sync_run")
-public class SyncRun {
+public class SyncRun extends AbstractAggregateRoot<SyncRun> {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
@@ -77,12 +78,25 @@ public class SyncRun {
         this.status = SyncStatus.RUNNING;
     }
 
+    /**
+     * Marks the sync as successful and registers {@link TransactionsSynchronized}, published when the run is
+     * saved by its repository.
+     *
+     * @param finishedAt           end of the sync
+     * @param fetchedCount         transactions returned by the bank
+     * @param insertedCount        new booked transactions
+     * @param replacedPendingCount pending and scheduled transactions reinserted
+     */
     public void succeed(Instant finishedAt, int fetchedCount, int insertedCount, int replacedPendingCount) {
+        if (account == null || id == null) {
+            throw new IllegalStateException("Only a saved sync of an account can succeed");
+        }
         this.status = SyncStatus.SUCCESS;
         this.finishedAt = finishedAt;
         this.fetchedCount = fetchedCount;
         this.insertedCount = insertedCount;
         this.replacedPendingCount = replacedPendingCount;
+        registerEvent(new TransactionsSynchronized(account.getId(), id));
     }
 
     public void fail(SyncStatus status, Instant finishedAt, String errorMessage) {

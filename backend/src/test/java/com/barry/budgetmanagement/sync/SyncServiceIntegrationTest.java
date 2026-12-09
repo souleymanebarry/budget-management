@@ -40,6 +40,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * Sync against PostgreSQL, with a fake bank adapter. All data is invented.
@@ -70,6 +71,8 @@ class SyncServiceIntegrationTest {
     BalanceRepository balances;
     @Autowired
     SyncRunRepository runs;
+    @Autowired
+    DeliveredEvents events;
 
     private Account account;
 
@@ -81,6 +84,7 @@ class SyncServiceIntegrationTest {
         accounts.deleteAllInBatch();
         consents.deleteAllInBatch();
         bank.reset();
+        events.clear();
         account = accountWithConsent("fake-hash", Instant.parse("2030-07-01T00:00:00Z"));
     }
 
@@ -264,6 +268,38 @@ class SyncServiceIntegrationTest {
         });
     }
 
+    @Test
+    void successfulSyncAnnouncesItsTransactionsAfterCommit() {
+        bank.transactions = List.of(booked("fake-ref-1", "12.50", TODAY), pending("8.90"));
+
+        SyncRun run = service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(events.received).containsExactly(new TransactionsSynchronized(account.getId(), run.getId()));
+        // Delivered after commit: the consumer already sees the stored transactions.
+        assertThat(events.transactionsSeen).containsExactly(2L);
+    }
+
+    @Test
+    void failedSyncAnnouncesNothing() {
+        bank.failure = new BankUnavailableException("fake outage", null);
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+        bank.failure = null;
+        // Refused by the database after the pending ones were deleted: the write is rolled back.
+        bank.transactions = List.of(pending("3.00"), booked("fake-ref-2", "7.00", TODAY, "EUROS"));
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(events.received).isEmpty();
+    }
+
+    @Test
+    void skippedSyncAnnouncesNothing() {
+        bank.duringFetch = () -> service.sync(account, SyncTrigger.MANUAL);
+
+        service.sync(account, SyncTrigger.SCHEDULED).orElseThrow();
+
+        assertThat(events.received).hasSize(1);
+    }
+
     private Account accountWithConsent(String key, Instant validUntil) {
         BankConsent consent = consents.save(BankConsent.builder().provider(BankProvider.ENABLE_BANKING)
                 .bankName("Fake Postal Bank").bankCountry("FR").externalSessionId("fake-session-" + key)
@@ -369,8 +405,37 @@ class SyncServiceIntegrationTest {
         }
     }
 
+    /**
+     * Consumer of the sync event, listening like the real ones: after commit.
+     */
+    static class DeliveredEvents {
+        final List<TransactionsSynchronized> received = new ArrayList<>();
+        final List<Long> transactionsSeen = new ArrayList<>();
+        private final BankTransactionRepository transactions;
+
+        DeliveredEvents(BankTransactionRepository transactions) {
+            this.transactions = transactions;
+        }
+
+        void clear() {
+            received.clear();
+            transactionsSeen.clear();
+        }
+
+        @TransactionalEventListener
+        void on(TransactionsSynchronized event) {
+            received.add(event);
+            transactionsSeen.add(transactions.count());
+        }
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class FakeBankConfiguration {
+        @Bean
+        DeliveredEvents deliveredEvents(BankTransactionRepository transactions) {
+            return new DeliveredEvents(transactions);
+        }
+
         @Bean
         FakeBank fakeBank() {
             return new FakeBank();
