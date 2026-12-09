@@ -129,7 +129,7 @@ class DataModelIntegrationTest {
                 .isEqualTo("object");
         assertThat(transactionCategories.findById(transaction.getId()).orElseThrow().getOrigin())
                 .isEqualTo(CategorizationOrigin.RULE);
-        assertThat(rules.findByEnabledTrueOrderByPriorityAsc()).singleElement()
+        assertThat(rules.findByEnabledTrueOrderByPriorityAscCreatedAtAscIdAsc()).singleElement()
                 .satisfies(r -> assertThat(r.getConditions()).hasSize(2));
         assertThat(balances.findFirstByAccountOrderByObservedAtDesc(account).orElseThrow().getAmount())
                 .isEqualByComparingTo("-12.34");
