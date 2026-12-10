@@ -50,8 +50,9 @@ class BookedTransactionInserterImpl implements BookedTransactionInserter {
      */
     private NativeQuery<?> insertQuery(BankTransaction transaction) {
         UUID syncRunId = transaction.getSyncRun() == null ? null : transaction.getSyncRun().getId();
-        return entityManager.createNativeQuery(INSERT)
-                .unwrap(NativeQuery.class)
+        // unwrap(NativeQuery.class) gives a raw type: typed as NativeQuery<?> so that the calls are checked.
+        NativeQuery<?> query = entityManager.createNativeQuery(INSERT).unwrap(NativeQuery.class);
+        return query
                 .setParameter("accountId", transaction.getAccount().getId(), UUID.class)
                 .setParameter("direction", transaction.getDirection().name(), String.class)
                 .setParameter("amount", transaction.getAmount(), BigDecimal.class)
