@@ -22,6 +22,17 @@ spring:
             password: ${LOCAL_TLS_KEYSTORE_PASSWORD:changeit}
             type: PKCS12
 
+  # Mailpit from compose.yaml: every email is caught, read them on http://localhost:8025.
+  mail:
+    host: localhost
+    port: 1025
+
+# Fake addresses: Mailpit delivers nothing. Overridden by RECAP_MAIL_FROM and RECAP_MAIL_TO if set.
+recap:
+  mail:
+    from: ${RECAP_MAIL_FROM:budget@localhost}
+    to: ${RECAP_MAIL_TO:me@localhost}
+
 # OpenAPI description (/v3/api-docs) and Swagger UI (/swagger-ui.html), on this machine only.
 springdoc:
   api-docs:
