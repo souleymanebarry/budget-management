@@ -67,6 +67,13 @@ enable-banking:
     country: FR
     psu-type: personal
 
+# Weekly recap (see RecapProperties). Addresses from RECAP_MAIL_FROM and RECAP_MAIL_TO (.env or environment);
+# the "local" profile sets fake ones caught by Mailpit. Startup fails if one is missing.
+recap:
+  mail:
+    from: ${RECAP_MAIL_FROM:}
+    to: ${RECAP_MAIL_TO:}
+
 # Bank sync (see SyncProperties).
 sync:
   # Every 6 hours, Paris time (second minute hour day month weekday). "-" disables the automatic sync.

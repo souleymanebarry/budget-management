@@ -16,6 +16,12 @@ enable-banking:
   private-key-path: src/test/resources/enable-banking/fake-private-key.txt
   redirect-url: https://localhost:8443/callback
 
+# Fake recap addresses: tests never send a real email (no spring.mail.host, no mail sender).
+recap:
+  mail:
+    from: budget@example.test
+    to: me@example.test
+
 # No automatic sync during the tests, and no wait between retries.
 sync:
   cron: "-"
