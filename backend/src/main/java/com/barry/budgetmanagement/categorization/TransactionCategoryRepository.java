@@ -1,8 +1,10 @@
 package com.barry.budgetmanagement.categorization;
 
 import com.barry.budgetmanagement.transaction.BankTransaction;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -36,4 +38,10 @@ public interface TransactionCategoryRepository extends JpaRepository<Transaction
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from TransactionCategory c where c.rule.id = :ruleId")
     int deleteAllAssignedBy(UUID ruleId);
+
+    /**
+     * Categories of the given transactions, category loaded: one query for a whole page.
+     */
+    @EntityGraph(attributePaths = "category")
+    List<TransactionCategory> findByTransactionIdIn(Collection<UUID> transactionIds);
 }
