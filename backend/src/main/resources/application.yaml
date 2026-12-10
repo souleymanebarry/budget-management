@@ -21,6 +21,10 @@ spring:
   web:
     # Language when the request has no Accept-Language header.
     locale: fr
+  mvc:
+    # Every error of the API as an RFC 9457 problem detail, Spring's own 400 included.
+    problemdetails:
+      enabled: true
   jpa:
     open-in-view: false
     hibernate:
@@ -32,6 +36,11 @@ spring:
     compose:
       # Keep the local database running between application restarts.
       lifecycle-management: start-only
+
+# Listens on this machine only: nothing is reachable from the network before authentication is in place.
+# Production overrides it behind its reverse proxy, once authentication exists.
+server:
+  address: 127.0.0.1
 
 management:
   endpoints:
