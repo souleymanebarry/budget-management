@@ -21,3 +21,10 @@ spring:
             location: file:local-tls/keystore.p12
             password: ${LOCAL_TLS_KEYSTORE_PASSWORD:changeit}
             type: PKCS12
+
+# OpenAPI description (/v3/api-docs) and Swagger UI (/swagger-ui.html), on this machine only.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

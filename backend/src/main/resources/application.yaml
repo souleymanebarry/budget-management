@@ -42,6 +42,13 @@ spring:
 server:
   address: 127.0.0.1
 
+# The OpenAPI description and Swagger UI describe the whole API: off by default, on in the "local" profile.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 management:
   endpoints:
     web:
