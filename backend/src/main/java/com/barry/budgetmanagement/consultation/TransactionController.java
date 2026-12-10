@@ -10,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
  * categorization features, hence its own package.
  */
 @RestController
+@RequestMapping("/api/transactions")
 class TransactionController {
 
     static final int MAX_PAGE_SIZE = 200;
@@ -34,7 +36,7 @@ class TransactionController {
      *
      * @return a page of transactions; 400 if the filters contradict each other or the page is out of range
      */
-    @GetMapping("/api/transactions")
+    @GetMapping
     PagedModel<TransactionView> list(@RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from,
                                      @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to,
                                      @RequestParam(required = false) UUID categoryId,

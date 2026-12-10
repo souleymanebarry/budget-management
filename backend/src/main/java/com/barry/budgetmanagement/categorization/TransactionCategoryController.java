@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * ({@code PUT}): the transaction itself, raw bank data, never changes.
  */
 @RestController
+@RequestMapping("/api/transactions/{transactionId}/category")
 class TransactionCategoryController {
 
     private final CorrectionService corrections;
@@ -29,7 +31,7 @@ class TransactionCategoryController {
      * @return 200 with the rule proposed from the correction ({@code null} when none), 404 if the transaction or
      * the category does not exist, 409 if the transaction is pending or scheduled
      */
-    @PutMapping("/api/transactions/{transactionId}/category")
+    @PutMapping
     CorrectionResponse correct(@PathVariable UUID transactionId, @Valid @RequestBody CorrectionRequest request) {
         return new CorrectionResponse(corrections.correct(transactionId, request.categoryId()).orElse(null));
     }
@@ -39,7 +41,7 @@ class TransactionCategoryController {
      *
      * @return 204, also when there was no correction; 404 if the transaction does not exist
      */
-    @DeleteMapping("/api/transactions/{transactionId}/category")
+    @DeleteMapping
     ResponseEntity<Void> uncorrect(@PathVariable UUID transactionId) {
         corrections.uncorrect(transactionId);
         return ResponseEntity.noContent().build();

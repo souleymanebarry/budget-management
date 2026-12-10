@@ -5,12 +5,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Read access to the balances.
  */
 @RestController
+@RequestMapping("/api/balances")
 class BalanceController {
 
     private final AccountRepository accounts;
@@ -25,7 +27,7 @@ class BalanceController {
      * @return the latest balance of each account that has one. The bank gives no date: it is timestamped with the
      * sync that read it.
      */
-    @GetMapping("/api/balances")
+    @GetMapping
     List<BalanceView> latest() {
         return accounts.findAll().stream()
                 .flatMap(account -> balances.findFirstByAccountOrderByObservedAtDesc(account).stream()
