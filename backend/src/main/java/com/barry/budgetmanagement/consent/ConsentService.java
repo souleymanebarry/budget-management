@@ -9,6 +9,7 @@ import com.barry.budgetmanagement.bank.FetchedAccount;
 import com.barry.budgetmanagement.bank.FetchedConsent;
 import java.net.URI;
 import java.time.Instant;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,28 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Log4j2
 @Service
+@RequiredArgsConstructor
 class ConsentService {
 
     private final BankConsentProvider provider;
     private final ConsentStates states;
     private final BankConsentRepository consents;
     private final AccountRepository accounts;
-
-    /**
-     * Creates the service.
-     *
-     * @param provider consent flow of the data provider
-     * @param states   anti-forgery states of the consents in progress
-     * @param consents consent repository
-     * @param accounts account repository
-     */
-    ConsentService(BankConsentProvider provider, ConsentStates states, BankConsentRepository consents,
-                   AccountRepository accounts) {
-        this.provider = provider;
-        this.states = states;
-        this.consents = consents;
-        this.accounts = accounts;
-    }
 
     /**
      * Starts a consent.

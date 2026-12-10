@@ -2,6 +2,7 @@ package com.barry.budgetmanagement.consent;
 
 import com.barry.budgetmanagement.bank.BankAccessException;
 import com.barry.budgetmanagement.bank.BankRejectedException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,18 +17,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @Log4j2
 @RestControllerAdvice(assignableTypes = ConsentController.class)
+@RequiredArgsConstructor
 class ConsentExceptionHandler {
 
     private final ConsentMessages messages;
-
-    /**
-     * Creates the handler.
-     *
-     * @param messages texts of the answers
-     */
-    ConsentExceptionHandler(ConsentMessages messages) {
-        this.messages = messages;
-    }
 
     /**
      * Answers a callback whose state was not issued here, was already used or has expired.

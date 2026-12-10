@@ -3,6 +3,7 @@ package com.barry.budgetmanagement.sync;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,15 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 class SyncController {
 
     private final SyncService service;
     private final SyncRunRepository runs;
-
-    SyncController(SyncService service, SyncRunRepository runs) {
-        this.service = service;
-        this.runs = runs;
-    }
 
     /**
      * State of the syncs: are the data up to date?

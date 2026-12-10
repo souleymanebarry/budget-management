@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -32,18 +33,10 @@ import lombok.extern.log4j.Log4j2;
  * the reason only, never bank data: one bad transaction must not block the sync of the others.
  */
 @Log4j2
+@RequiredArgsConstructor
 class EnableBankingAdapter implements BankAdapter {
 
     private final EnableBankingClient client;
-
-    /**
-     * Creates the adapter.
-     *
-     * @param client Enable Banking API client
-     */
-    EnableBankingAdapter(EnableBankingClient client) {
-        this.client = client;
-    }
 
     @Override
     public BankProvider provider() {

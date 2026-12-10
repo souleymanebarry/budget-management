@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Builds the JWT that authenticates every Enable Banking call (RS256, signed with the application's
@@ -28,6 +29,7 @@ import java.util.Date;
  * <p>The key is read on first use, not at startup, so that tests can run without one. Neither the key
  * nor the token is ever logged; errors only mention the key path.
  */
+@RequiredArgsConstructor
 class EnableBankingJwtFactory {
 
     /**
@@ -49,17 +51,6 @@ class EnableBankingJwtFactory {
     private RSASSASigner signer;
     private String token;
     private Instant tokenExpiresAt = Instant.MIN;
-
-    /**
-     * Creates the factory; the private key is only read on the first token.
-     *
-     * @param properties application id and private key path
-     * @param clock      clock giving the token issue time
-     */
-    EnableBankingJwtFactory(EnableBankingProperties properties, Clock clock) {
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     /**
      * Returns a valid token, reusing the previous one until shortly before it expires.

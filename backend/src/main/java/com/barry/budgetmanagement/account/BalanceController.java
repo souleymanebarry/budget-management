@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,15 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/balances")
+@RequiredArgsConstructor
 class BalanceController {
 
     private final AccountRepository accounts;
     private final BalanceRepository balances;
-
-    BalanceController(AccountRepository accounts, BalanceRepository balances) {
-        this.accounts = accounts;
-        this.balances = balances;
-    }
 
     /**
      * @return the latest balance of each account that has one. The bank gives no date: it is timestamped with the

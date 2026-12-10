@@ -1,6 +1,7 @@
 package com.barry.budgetmanagement.consent;
 
 import com.barry.budgetmanagement.consent.ConsentService.ConsentResult;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,21 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Log4j2
 @RestController
+@RequiredArgsConstructor
 class ConsentController {
 
     private final ConsentService service;
     private final ConsentMessages messages;
-
-    /**
-     * Creates the controller.
-     *
-     * @param service  consent flow
-     * @param messages texts of the answers
-     */
-    ConsentController(ConsentService service, ConsentMessages messages) {
-        this.service = service;
-        this.messages = messages;
-    }
 
     /**
      * Starts a consent and redirects the browser to the bank.

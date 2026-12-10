@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
  * PostgreSQL releases it with the connection.
  */
 @Component
+@RequiredArgsConstructor
 class SyncLock {
 
     /**
@@ -30,15 +32,6 @@ class SyncLock {
     private static final String TRY_LOCK = "SELECT pg_try_advisory_xact_lock(?, hashtext(?))";
 
     private final DataSource dataSource;
-
-    /**
-     * Creates the lock.
-     *
-     * @param dataSource source of the dedicated connection
-     */
-    SyncLock(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
 
     /**
      * Runs a task if no other one holds the lock of the account, without waiting.

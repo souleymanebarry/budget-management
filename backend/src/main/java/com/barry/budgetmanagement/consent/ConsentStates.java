@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
  * is simply started again.
  */
 @Component
+@RequiredArgsConstructor
 class ConsentStates {
 
     /**
@@ -26,15 +28,6 @@ class ConsentStates {
     private final Map<String, Instant> expiries = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
     private final Clock clock;
-
-    /**
-     * Creates the store.
-     *
-     * @param clock clock giving the expiry of each state
-     */
-    ConsentStates(Clock clock) {
-        this.clock = clock;
-    }
 
     /**
      * Creates a new state, valid for {@link #LIFETIME}.
