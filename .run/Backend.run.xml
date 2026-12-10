@@ -1,6 +1,8 @@
 <component name="ProjectRunConfigurationManager">
   <!-- Runs the backend from backend/ so that spring-boot-docker-compose finds compose.yaml. -->
+  <!-- The local profile enables Swagger UI and /v3/api-docs. -->
   <configuration default="false" name="Backend" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="local" />
     <module name="budget-management" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.barry.budgetmanagement.BudgetManagementApplication" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
