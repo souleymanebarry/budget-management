@@ -5,13 +5,15 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 /**
  * Transactions of the accounts. Booked ones are inserted with {@link #insertIfAbsent(BankTransaction)} only.
  */
-public interface BankTransactionRepository extends JpaRepository<BankTransaction, UUID>, BookedTransactionInserter {
+public interface BankTransactionRepository extends JpaRepository<BankTransaction, UUID>, JpaSpecificationExecutor<BankTransaction>,
+        BookedTransactionInserter {
 
     List<BankTransaction> findByAccountAndStatusIn(Account account, Collection<TransactionStatus> statuses);
 
