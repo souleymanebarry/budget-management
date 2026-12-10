@@ -5,19 +5,34 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * "Refresh" button: synchronizes every account now. Answers hold the state of the syncs, no bank data.
+ * State of the syncs, and the "refresh" button that synchronizes every account now. Answers hold the state of
+ * the syncs, no bank data.
  */
 @RestController
 class SyncController {
 
     private final SyncService service;
+    private final SyncRunRepository runs;
 
-    SyncController(SyncService service) {
+    SyncController(SyncService service, SyncRunRepository runs) {
         this.service = service;
+        this.runs = runs;
+    }
+
+    /**
+     * State of the syncs: are the data up to date?
+     *
+     * @return the last successful sync of each account and the 20 latest syncs, most recent first
+     */
+    @GetMapping("/api/syncs")
+    SyncsView syncs() {
+        return new SyncsView(runs.findLastSuccessPerAccount(),
+                runs.findTop20ByOrderByStartedAtDesc().stream().map(RunView::of).toList());
     }
 
     /**
@@ -31,6 +46,13 @@ class SyncController {
         SyncResponse body = new SyncResponse(outcome.runs().stream().map(RunView::of).toList(),
                 outcome.alreadyRunning());
         return ResponseEntity.status(outcome.onlyAlreadyRunning() ? HttpStatus.CONFLICT : HttpStatus.OK).body(body);
+    }
+
+    /**
+     * @param lastSuccess end of the last successful sync of each account
+     * @param recent      latest syncs, most recent first
+     */
+    record SyncsView(List<LastSuccess> lastSuccess, List<RunView> recent) {
     }
 
     /**
