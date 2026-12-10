@@ -13,17 +13,15 @@ import com.barry.budgetmanagement.sync.SyncFetcher.Fetched;
 import com.barry.budgetmanagement.transaction.BankTransaction;
 import com.barry.budgetmanagement.transaction.BankTransactionRepository;
 import com.barry.budgetmanagement.transaction.TransactionStatus;
-
 import java.time.Clock;
 import java.time.Instant;
-
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -44,6 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Log4j2
 @Service
+@RequiredArgsConstructor
 public class SyncService {
 
     private static final Set<TransactionStatus> REPLACED = EnumSet.of(TransactionStatus.PENDING,
@@ -57,31 +56,6 @@ public class SyncService {
     private final SyncRunRepository runs;
     private final TransactionTemplate transaction;
     private final Clock clock;
-
-    /**
-     * Creates the service.
-     *
-     * @param fetcher      reader of the bank
-     * @param lock         lock preventing two syncs of the same account at the same time
-     * @param accounts     account repository
-     * @param transactions transaction repository
-     * @param balances     balance repository
-     * @param runs         sync state repository
-     * @param transaction  transaction boundaries, one per step
-     * @param clock        clock of the timestamps
-     */
-    SyncService(SyncFetcher fetcher, SyncLock lock, AccountRepository accounts,
-                BankTransactionRepository transactions, BalanceRepository balances, SyncRunRepository runs,
-                TransactionTemplate transaction, Clock clock) {
-        this.fetcher = fetcher;
-        this.lock = lock;
-        this.accounts = accounts;
-        this.transactions = transactions;
-        this.balances = balances;
-        this.runs = runs;
-        this.transaction = transaction;
-        this.clock = clock;
-    }
 
     /**
      * Synchronizes every account attached to an active consent, one after the other. A failed account does

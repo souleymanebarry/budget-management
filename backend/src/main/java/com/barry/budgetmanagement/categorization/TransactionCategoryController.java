@@ -3,6 +3,7 @@ package com.barry.budgetmanagement.categorization;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,13 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/transactions/{transactionId}/category")
+@RequiredArgsConstructor
 class TransactionCategoryController {
 
     private final CorrectionService corrections;
-
-    TransactionCategoryController(CorrectionService corrections) {
-        this.corrections = corrections;
-    }
 
     /**
      * Corrects the category of a booked transaction.

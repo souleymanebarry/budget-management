@@ -19,6 +19,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -29,6 +30,7 @@ import lombok.extern.log4j.Log4j2;
  * maximum consent validity come from the API rather than from the configuration.
  */
 @Log4j2
+@RequiredArgsConstructor
 class EnableBankingConsentProvider implements BankConsentProvider {
 
     /**
@@ -45,22 +47,6 @@ class EnableBankingConsentProvider implements BankConsentProvider {
     private final EnableBankingProperties properties;
     private final EnableBankingAspspProperties aspsp;
     private final Clock clock;
-
-    /**
-     * Creates the consent flow.
-     *
-     * @param client     API client
-     * @param properties redirect URL
-     * @param aspsp      bank to ask the consent for
-     * @param clock      clock giving the start of the consent
-     */
-    EnableBankingConsentProvider(EnableBankingClient client, EnableBankingProperties properties,
-                                 EnableBankingAspspProperties aspsp, Clock clock) {
-        this.client = client;
-        this.properties = properties;
-        this.aspsp = aspsp;
-        this.clock = clock;
-    }
 
     @Override
     public BankProvider provider() {

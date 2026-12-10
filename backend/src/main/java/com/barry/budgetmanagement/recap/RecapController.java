@@ -1,6 +1,7 @@
 package com.barry.budgetmanagement.recap;
 
 import java.time.LocalDate;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.HttpStatus;
@@ -17,13 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 @RequestMapping("/api/recaps/weekly")
+@RequiredArgsConstructor
 class RecapController {
 
     private final WeeklyRecapService recaps;
-
-    RecapController(WeeklyRecapService recaps) {
-        this.recaps = recaps;
-    }
 
     /**
      * Returns the recap without sending it.

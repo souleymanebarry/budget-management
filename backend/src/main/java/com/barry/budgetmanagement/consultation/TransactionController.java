@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.LocalDate;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.web.PagedModel;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
@@ -21,15 +22,12 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 @RequestMapping("/api/transactions")
+@RequiredArgsConstructor
 class TransactionController {
 
     static final int MAX_PAGE_SIZE = 200;
 
     private final TransactionQueryService queries;
-
-    TransactionController(TransactionQueryService queries) {
-        this.queries = queries;
-    }
 
     /**
      * Lists the transactions, most recent first. Every filter is optional; dates are ISO ({@code 2030-03-31}).

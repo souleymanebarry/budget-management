@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,15 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/rules")
+@RequiredArgsConstructor
 class RuleController {
 
     private final CategorizationService categorization;
     private final RuleRepository rules;
-
-    RuleController(CategorizationService categorization, RuleRepository rules) {
-        this.categorization = categorization;
-        this.rules = rules;
-    }
 
     /**
      * @return every rule, disabled ones included, in evaluation order
