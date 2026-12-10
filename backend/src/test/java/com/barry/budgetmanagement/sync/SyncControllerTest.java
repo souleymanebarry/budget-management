@@ -2,6 +2,7 @@ package com.barry.budgetmanagement.sync;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,6 +29,8 @@ class SyncControllerTest {
 
     @MockitoBean
     SyncService service;
+    @MockitoBean
+    SyncRunRepository runs;
 
     @Test
     void refreshReturnsStateOfEachSync() throws Exception {
@@ -63,5 +66,23 @@ class SyncControllerTest {
         when(service.syncAll(SyncTrigger.MANUAL)).thenReturn(new SyncOutcome(List.of(), 0));
 
         mvc.perform(post("/api/sync")).andExpect(status().isOk());
+    }
+
+    @Test
+    void syncsGivesLastSuccessPerAccountAndRecentRuns() throws Exception {
+        UUID account = UUID.fromString("00000000-0000-7000-8000-000000000002");
+        SyncRun run = mock(SyncRun.class);
+        when(run.getStatus()).thenReturn(SyncStatus.FAILED);
+        when(run.getErrorMessage()).thenReturn("Bank unavailable");
+        when(runs.findLastSuccessPerAccount())
+                .thenReturn(List.of(new LastSuccess(account, Instant.parse("2030-03-10T06:00:02Z"))));
+        when(runs.findTop20ByOrderByStartedAtDesc()).thenReturn(List.of(run));
+
+        mvc.perform(get("/api/syncs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lastSuccess[0].accountId").value(account.toString()))
+                .andExpect(jsonPath("$.lastSuccess[0].finishedAt").value("2030-03-10T06:00:02Z"))
+                .andExpect(jsonPath("$.recent[0].status").value("FAILED"))
+                .andExpect(jsonPath("$.recent[0].error").value("Bank unavailable"));
     }
 }
