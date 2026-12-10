@@ -1,6 +1,7 @@
 package com.barry.budgetmanagement.recap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 
 import com.barry.budgetmanagement.TestcontainersConfiguration;
 import com.barry.budgetmanagement.account.Account;
@@ -23,19 +24,28 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.mail.MailSender;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
- * Reading of the recap entries against PostgreSQL: period, status, category join. All data is invented.
+ * Reading of the recap entries against PostgreSQL (period, status, category join) and sending. All data is
+ * invented.
  */
 @DataJpaTest
-@Import({TestcontainersConfiguration.class, WeeklyRecapService.class,
-        WeeklyRecapServiceIntegrationTest.FixedClock.class})
+// The email texts come from messages.properties, not loaded by the JPA slice.
+@ImportAutoConfiguration(MessageSourceAutoConfiguration.class)
+@Import({TestcontainersConfiguration.class, WeeklyRecapService.class, RecapEmail.class, RecapMailer.class,
+        RecapConfiguration.class, WeeklyRecapServiceIntegrationTest.FixedClock.class})
 @ActiveProfiles("test")
 class WeeklyRecapServiceIntegrationTest {
 
@@ -54,6 +64,8 @@ class WeeklyRecapServiceIntegrationTest {
     CategoryRepository categories;
     @Autowired
     TransactionCategoryRepository assignments;
+    @MockitoBean
+    MailSender mailSender;
 
     private Account account;
     private Category groceries;
@@ -80,7 +92,7 @@ class WeeklyRecapServiceIntegrationTest {
         categorized(booked("2030-03-03", Direction.DEBIT, "99.00"), groceries);
         categorized(booked("2030-03-11", Direction.DEBIT, "99.00"), groceries);
 
-        WeeklyRecap recap = recaps.previousWeek();
+        WeeklyRecap recap = recaps.of(recaps.previous());
 
         assertThat(recap.week()).isEqualTo(RecapWeek.startingOn(LocalDate.parse("2030-03-04")));
         assertThat(recap.variable().categories()).containsExactly(
@@ -113,6 +125,20 @@ class WeeklyRecapServiceIntegrationTest {
         assertThat(recap.uncategorized().amount()).isEqualByComparingTo("12.50");
         assertThat(recap.uncategorized().count()).isEqualTo(1);
         assertThat(recap.total()).isEqualByComparingTo("662.50");
+    }
+
+    @Test
+    void sendsTheRecapOfTheWeekByEmail() {
+        categorized(booked("2030-03-05", Direction.DEBIT, "42.00"), groceries);
+
+        WeeklyRecap recap = recaps.send(RecapWeek.startingOn(LocalDate.parse("2030-03-04")));
+
+        assertThat(recap.total()).isEqualByComparingTo("42.00");
+        ArgumentCaptor<SimpleMailMessage> sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(sent.capture());
+        assertThat(sent.getValue().getTo()).containsExactly("me@example.test");
+        assertThat(sent.getValue().getSubject()).isEqualTo("Récap de la semaine du 04/03/2030 au 10/03/2030 : 42,00 €");
+        assertThat(sent.getValue().getText()).contains("Fake groceries : 42,00 €");
     }
 
     private void categorized(BankTransaction transaction, Category category) {
