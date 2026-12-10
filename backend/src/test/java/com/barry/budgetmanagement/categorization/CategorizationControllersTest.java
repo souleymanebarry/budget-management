@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -27,7 +28,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 // The consent advice needs beans outside this slice.
-@WebMvcTest(value = {TransactionCategoryController.class, RuleController.class},
+@WebMvcTest(value = {TransactionCategoryController.class, RuleController.class, CategoryController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX,
                 pattern = "com\\.barry\\.budgetmanagement\\.consent\\..*"))
 class CategorizationControllersTest {
@@ -47,6 +48,10 @@ class CategorizationControllersTest {
     CorrectionService corrections;
     @MockitoBean
     CategorizationService categorization;
+    @MockitoBean
+    RuleRepository rules;
+    @MockitoBean
+    CategoryRepository categories;
 
     @Test
     void correctionAnswersProposedRule() throws Exception {
@@ -165,5 +170,36 @@ class CategorizationControllersTest {
 
         mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON).content(RULE))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void listsRulesInEvaluationOrder() throws Exception {
+        Category category = Category.builder().name("Fake shopping").kind(CategoryKind.STANDARD).build();
+        Rule first = Rule.builder().name("Fake first").priority(5).category(category).build()
+                .addCondition(RuleField.LABEL, RuleOperator.CONTAINS, "FAKE SHOP");
+        Rule second = Rule.builder().name("Fake second").priority(10).category(category).build()
+                .addCondition(RuleField.DIRECTION, RuleOperator.EQUALS, "DEBIT");
+        second.disable();
+        when(rules.findAllByOrderByPriorityAscCreatedAtAscIdAsc()).thenReturn(List.of(first, second));
+
+        mvc.perform(get("/api/rules"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Fake first"))
+                .andExpect(jsonPath("$[0].conditions[0].value").value("FAKE SHOP"))
+                .andExpect(jsonPath("$[1].enabled").value(false));
+    }
+
+    @Test
+    void listsCategories() throws Exception {
+        UUID parent = UUID.fromString("00000000-0000-7000-8000-000000000004");
+        when(categories.findAllSummaries()).thenReturn(List.of(
+                new CategorySummary(parent, "Fake parent", CategoryKind.STANDARD, null),
+                new CategorySummary(CATEGORY, "Fake child", CategoryKind.FIXED_CHARGE, parent)));
+
+        mvc.perform(get("/api/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].parentId").isEmpty())
+                .andExpect(jsonPath("$[1].kind").value("FIXED_CHARGE"))
+                .andExpect(jsonPath("$[1].parentId").value(parent.toString()));
     }
 }

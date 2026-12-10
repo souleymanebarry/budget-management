@@ -21,4 +21,10 @@ public interface RuleRepository extends JpaRepository<Rule, UUID> {
      */
     @Query("select min(r.priority) from Rule r")
     Optional<Integer> findLowestPriority();
+
+    /**
+     * Every rule, disabled ones included, in evaluation order.
+     */
+    @EntityGraph(attributePaths = {"conditions", "category"})
+    List<Rule> findAllByOrderByPriorityAscCreatedAtAscIdAsc();
 }
