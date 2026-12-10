@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
  * the syncs, no bank data.
  */
 @RestController
+@RequestMapping("/api")
 class SyncController {
 
     private final SyncService service;
@@ -29,7 +31,7 @@ class SyncController {
      *
      * @return the last successful sync of each account and the 20 latest syncs, most recent first
      */
-    @GetMapping("/api/syncs")
+    @GetMapping("/syncs")
     SyncsView syncs() {
         return new SyncsView(runs.findLastSuccessPerAccount(),
                 runs.findTop20ByOrderByStartedAtDesc().stream().map(RunView::of).toList());
@@ -40,7 +42,7 @@ class SyncController {
      *
      * @return 200 with the state of each sync, or 409 if every account was already being synchronized
      */
-    @PostMapping("/api/sync")
+    @PostMapping("/sync")
     ResponseEntity<SyncResponse> refresh() {
         SyncOutcome outcome = service.syncAll(SyncTrigger.MANUAL);
         SyncResponse body = new SyncResponse(outcome.runs().stream().map(RunView::of).toList(),

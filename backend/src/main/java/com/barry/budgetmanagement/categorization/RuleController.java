@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Changing and deleting them come with the rule management screen.
  */
 @RestController
+@RequestMapping("/api/rules")
 class RuleController {
 
     private final CategorizationService categorization;
@@ -32,7 +34,7 @@ class RuleController {
     /**
      * @return every rule, disabled ones included, in evaluation order
      */
-    @GetMapping("/api/rules")
+    @GetMapping
     List<RuleView> list() {
         return rules.findAllByOrderByPriorityAscCreatedAtAscIdAsc().stream().map(RuleView::of).toList();
     }
@@ -43,7 +45,7 @@ class RuleController {
      * @return 201 with the rule, 400 if it has no condition or one could not be evaluated, 404 if the category
      * does not exist
      */
-    @PostMapping("/api/rules")
+    @PostMapping
     ResponseEntity<RuleView> create(@Valid @RequestBody RuleDraftRequest request) {
         Rule rule = categorization.createRule(new RuleDraft(request.name(), request.priority(), request.categoryId(),
                 request.conditions().stream()
