@@ -169,6 +169,7 @@ Java 25, Spring Boot 4.2, Maven (wrapper fourni). Config dans `backend/src/main/
 - Pour préparer des commits : utiliser l'agent `commit-organizer`, présenter son plan, et n'exécuter qu'après validation.
 - Fichiers de secrets à ne jamais lire ni commiter : `*.pem`, `.env*`, `enable-banking.properties`.
 - **Aucune ligne `Co-Authored-By` (ni autre mention d'un agent ou d'une IA) dans les messages de commit.**
+- **Aucune mention d'un agent ou d'une IA (ex. « Generated with Claude Code ») dans les titres et descriptions de pull request.**
 
 ## Préférences
 
