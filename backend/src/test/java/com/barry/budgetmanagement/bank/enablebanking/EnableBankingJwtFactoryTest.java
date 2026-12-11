@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Base64;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,14 +38,16 @@ class EnableBankingJwtFactoryTest {
     Path tempDir;
 
     @BeforeAll
-    static void generateKey() throws Exception {
+    @SneakyThrows
+    static void generateKey() {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);
         keyPair = generator.generateKeyPair();
     }
 
     @Test
-    void signsTokenWithExpectedHeaderAndClaims() throws Exception {
+    @SneakyThrows
+    void signsTokenWithExpectedHeaderAndClaims() {
         Path key = writePem("PRIVATE KEY", keyPair.getPrivate().getEncoded());
 
         SignedJWT jwt = SignedJWT.parse(factory(key, Clock.fixed(NOW, ZoneOffset.UTC)).token());
@@ -60,7 +63,8 @@ class EnableBankingJwtFactoryTest {
     }
 
     @Test
-    void readsPkcs1Key() throws Exception {
+    @SneakyThrows
+    void readsPkcs1Key() {
         // For a 2048-bit key, the PKCS#8 encoding is a 26-byte header followed by the PKCS#1 key.
         byte[] pkcs8 = keyPair.getPrivate().getEncoded();
         byte[] pkcs1 = Arrays.copyOfRange(pkcs8, 26, pkcs8.length);
@@ -73,7 +77,8 @@ class EnableBankingJwtFactoryTest {
     }
 
     @Test
-    void reusesTokenUntilShortlyBeforeExpiry() throws Exception {
+    @SneakyThrows
+    void reusesTokenUntilShortlyBeforeExpiry() {
         Path key = writePem("PRIVATE KEY", keyPair.getPrivate().getEncoded());
         MutableClock clock = new MutableClock(NOW);
         EnableBankingJwtFactory factory = factory(key, clock);
@@ -87,7 +92,8 @@ class EnableBankingJwtFactoryTest {
     }
 
     @Test
-    void failsWithoutRevealingKeyContent() throws IOException {
+    @SneakyThrows
+    void failsWithoutRevealingKeyContent() {
         Path key = Files.writeString(tempDir.resolve("not-a-key.txt"), "fake-secret-content");
 
         EnableBankingJwtFactory factory = factory(key, Clock.fixed(NOW, ZoneOffset.UTC));

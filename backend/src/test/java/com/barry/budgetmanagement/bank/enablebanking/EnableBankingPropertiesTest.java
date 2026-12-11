@@ -2,11 +2,11 @@ package com.barry.budgetmanagement.bank.enablebanking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -25,7 +25,8 @@ class EnableBankingPropertiesTest {
     Path tempDir;
 
     @Test
-    void bindsSettingsAndDefaults() throws IOException {
+    @SneakyThrows
+    void bindsSettingsAndDefaults() {
         Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
 
         runner.withPropertyValues(
@@ -43,7 +44,8 @@ class EnableBankingPropertiesTest {
     }
 
     @Test
-    void failsWhenApplicationIdIsMissing() throws IOException {
+    @SneakyThrows
+    void failsWhenApplicationIdIsMissing() {
         Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
 
         runner.withPropertyValues("enable-banking.private-key-path=" + key)
@@ -59,7 +61,8 @@ class EnableBankingPropertiesTest {
     }
 
     @Test
-    void failsWhenRedirectUrlIsMissing() throws IOException {
+    @SneakyThrows
+    void failsWhenRedirectUrlIsMissing() {
         Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
 
         runner.withPropertyValues(
@@ -70,7 +73,8 @@ class EnableBankingPropertiesTest {
     }
 
     @Test
-    void failsWhenRedirectUrlIsEmpty() throws IOException {
+    @SneakyThrows
+    void failsWhenRedirectUrlIsEmpty() {
         Path key = Files.createFile(tempDir.resolve("fake-key.txt"));
 
         // As bound from application.yaml when ENABLE_BANKING_REDIRECT_URL is not set.
