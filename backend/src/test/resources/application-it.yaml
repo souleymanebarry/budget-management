@@ -1,0 +1,13 @@
+# Integration test configuration (*IT), on top of application.yaml and application-test.yaml
+# (AbstractIntegrationTest activates both "test" and "it").
+# - Schema: the production Liquibase changelog, applied at startup.
+# - Data: scripts/data-it.sql, reloaded before each test by @Sql.
+# - PostgreSQL from Testcontainers, Enable Banking faked by WireMock: both set by AbstractIntegrationTest.
+spring:
+  main:
+    banner-mode: off
+
+logging:
+  level:
+    # The whole application starts: keep the output readable.
+    com.barry.budgetmanagement: info
