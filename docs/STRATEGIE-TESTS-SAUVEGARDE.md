@@ -33,11 +33,28 @@ Règles :
 La base locale contient déjà de l'historique réel, bientôt irremplaçable.
 
 - **Script** `pg_dump` (format custom, compressé) depuis le conteneur PostgreSQL de `compose.yaml`.
-- **Destination hors du dépôt** : par défaut `~/budget-backups/`, fichiers lisibles par le seul utilisateur (`600`).
+- **Destination hors du dépôt** : par défaut `~/Documents/myApp/`, fichiers lisibles par le seul utilisateur (`600`).
 - **Fréquence** : quotidienne (cron) et avant toute opération risquée (migration, nettoyage).
 - **Rétention** : les 30 derniers dumps.
 - **Copie hors de la machine** recommandée (support chiffré), une perte du disque emportant tout le reste.
 - **Restauration vérifiée** dans un PostgreSQL jetable, avec comparaison du nombre de lignes par table.
+
+Utilisation, depuis `backend/`, avec le conteneur PostgreSQL local démarré :
+
+```bash
+scripts/backup-local-db.sh             # dump dans ~/Documents/myApp/ (BACKUP_DIR, BACKUP_KEEP)
+scripts/verify-backup.sh               # restaure le dernier dump et compare les comptages
+scripts/verify-backup.sh <fichier>     # vérifie un dump précis
+```
+
+Sauvegarde quotidienne par cron (`crontab -e`), si la machine est allumée à midi :
+
+```
+0 12 * * * /chemin/vers/budget-management/backend/scripts/backup-local-db.sh >> ~/Documents/myApp/backup.log 2>&1
+```
+
+Restauration réelle (après perte de la base locale) : recréer le conteneur, puis
+`docker compose exec -T postgres pg_restore -U budget -d budget --no-owner --clean --if-exists < <dump>`.
 
 ## Migration local → AWS
 
