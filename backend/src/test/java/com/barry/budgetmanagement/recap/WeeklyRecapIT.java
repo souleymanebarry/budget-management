@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.barry.budgetmanagement.AbstractIntegrationTest;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,7 +19,8 @@ class WeeklyRecapIT extends AbstractIntegrationTest {
     MockMvc mvc;
 
     @Test
-    void previousWeekIsTheReferenceWeekOfTheDataset() throws Exception {
+    @SneakyThrows
+    void previousWeekIsTheReferenceWeekOfTheDataset() {
         mvc.perform(get("/api/recaps/weekly"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.week.monday").value("2030-03-04"))
@@ -26,7 +28,8 @@ class WeeklyRecapIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void splitsSectionsAndExcludesTransfersIncomeAndPending() throws Exception {
+    @SneakyThrows
+    void splitsSectionsAndExcludesTransfersIncomeAndPending() {
         mvc.perform(get("/api/recaps/weekly").param("week", "2030-03-04"))
                 .andExpect(status().isOk())
                 // Courses 42.10 + Restaurants 23.00 + uncategorized 12.50.
@@ -43,7 +46,8 @@ class WeeklyRecapIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void weekBeforeHasOnlyItsOwnTransaction() throws Exception {
+    @SneakyThrows
+    void weekBeforeHasOnlyItsOwnTransaction() {
         mvc.perform(get("/api/recaps/weekly").param("week", "2030-02-25"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(99.00))

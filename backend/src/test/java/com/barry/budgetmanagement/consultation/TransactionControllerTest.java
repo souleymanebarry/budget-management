@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -42,7 +43,8 @@ class TransactionControllerTest {
     TransactionQueryService queries;
 
     @Test
-    void listsTransactionsWithCategoryAndPage() throws Exception {
+    @SneakyThrows
+    void listsTransactionsWithCategoryAndPage() {
         TransactionView view = new TransactionView(UUID.fromString("00000000-0000-7000-8000-000000000001"),
                 UUID.fromString("00000000-0000-7000-8000-000000000003"), LocalDate.parse("2030-03-10"),
                 Direction.DEBIT, new BigDecimal("12.30"), "EUR", "ACHAT CB FAKE SHOP", "ACHAT CB",
@@ -62,7 +64,8 @@ class TransactionControllerTest {
     }
 
     @Test
-    void passesTheFilters() throws Exception {
+    @SneakyThrows
+    void passesTheFilters() {
         when(queries.find(any(), anyInt(), anyInt())).thenReturn(new PageImpl<>(List.of()));
 
         mvc.perform(get("/api/transactions").param("from", "2030-03-01").param("to", "2030-03-31")
@@ -74,7 +77,8 @@ class TransactionControllerTest {
     }
 
     @Test
-    void contradictoryFiltersAre400ProblemDetail() throws Exception {
+    @SneakyThrows
+    void contradictoryFiltersAre400ProblemDetail() {
         mvc.perform(get("/api/transactions").param("categoryId", CATEGORY.toString()).param("uncategorized", "true"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
@@ -84,7 +88,8 @@ class TransactionControllerTest {
     }
 
     @Test
-    void invalidParametersAre400ProblemDetail() throws Exception {
+    @SneakyThrows
+    void invalidParametersAre400ProblemDetail() {
         mvc.perform(get("/api/transactions").param("size", "500"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));

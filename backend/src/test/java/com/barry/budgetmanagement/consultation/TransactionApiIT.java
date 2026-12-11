@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.barry.budgetmanagement.AbstractIntegrationTest;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,7 +19,8 @@ class TransactionApiIT extends AbstractIntegrationTest {
     MockMvc mvc;
 
     @Test
-    void listsAllTransactionsMostRecentFirstWithTheirCategory() throws Exception {
+    @SneakyThrows
+    void listsAllTransactionsMostRecentFirstWithTheirCategory() {
         mvc.perform(get("/api/transactions"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page.totalElements").value(8))
@@ -30,7 +32,8 @@ class TransactionApiIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void listsUncategorizedBookedTransactions() throws Exception {
+    @SneakyThrows
+    void listsUncategorizedBookedTransactions() {
         mvc.perform(get("/api/transactions").param("uncategorized", "true").param("status", "BOOKED"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page.totalElements").value(1))

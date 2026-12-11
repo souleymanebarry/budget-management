@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -54,7 +54,8 @@ class CategorizationControllersTest {
     CategoryRepository categories;
 
     @Test
-    void correctionAnswersProposedRule() throws Exception {
+    @SneakyThrows
+    void correctionAnswersProposedRule() {
         RuleDraft draft = new RuleDraft("ACHAT CB FAKE SHOP", 10, CATEGORY,
                 List.of(new RuleDraft.Condition(RuleField.LABEL, RuleOperator.EQUALS, "ACHAT CB FAKE SHOP")));
         when(corrections.correct(TRANSACTION, CATEGORY)).thenReturn(Optional.of(new RuleProposal(draft, 3, 2)));
@@ -69,7 +70,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void correctionWithoutProposal() throws Exception {
+    @SneakyThrows
+    void correctionWithoutProposal() {
         when(corrections.correct(TRANSACTION, CATEGORY)).thenReturn(Optional.empty());
 
         mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
@@ -79,7 +81,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void correctionOfMissingTransactionIs404() throws Exception {
+    @SneakyThrows
+    void correctionOfMissingTransactionIs404() {
         when(corrections.correct(TRANSACTION, CATEGORY))
                 .thenThrow(new CategorizationNotFoundException("Transaction", TRANSACTION));
 
@@ -90,7 +93,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void correctionOfPendingTransactionIs409() throws Exception {
+    @SneakyThrows
+    void correctionOfPendingTransactionIs409() {
         when(corrections.correct(TRANSACTION, CATEGORY))
                 .thenThrow(new TransactionNotCorrectableException("Transaction PENDING"));
 
@@ -100,7 +104,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void correctionWithoutCategoryIs400() throws Exception {
+    @SneakyThrows
+    void correctionWithoutCategoryIs400() {
         mvc.perform(put("/api/transactions/{id}/category", TRANSACTION)
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
@@ -108,14 +113,16 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void removingCorrectionIs204() throws Exception {
+    @SneakyThrows
+    void removingCorrectionIs204() {
         mvc.perform(delete("/api/transactions/{id}/category", TRANSACTION))
                 .andExpect(status().isNoContent());
         verify(corrections).uncorrect(TRANSACTION);
     }
 
     @Test
-    void removingCorrectionOfMissingTransactionIs404() throws Exception {
+    @SneakyThrows
+    void removingCorrectionOfMissingTransactionIs404() {
         doThrow(new CategorizationNotFoundException("Transaction", TRANSACTION)).when(corrections).uncorrect(TRANSACTION);
 
         mvc.perform(delete("/api/transactions/{id}/category", TRANSACTION))
@@ -123,7 +130,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void ruleCreationIs201WithLocation() throws Exception {
+    @SneakyThrows
+    void ruleCreationIs201WithLocation() {
         Rule rule = mock(Rule.class);
         Category category = mock(Category.class);
         UUID ruleId = UUID.fromString("00000000-0000-7000-8000-000000000003");
@@ -146,7 +154,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void invalidRuleIs400() throws Exception {
+    @SneakyThrows
+    void invalidRuleIs400() {
         when(categorization.createRule(any())).thenThrow(new InvalidRuleException("AMOUNT does not support CONTAINS",
                 new IllegalArgumentException()));
 
@@ -156,7 +165,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void ruleWithoutConditionIs400() throws Exception {
+    @SneakyThrows
+    void ruleWithoutConditionIs400() {
         mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Fake\", \"priority\": 10, \"categoryId\": \"" + CATEGORY
                                 + "\", \"conditions\": []}"))
@@ -165,7 +175,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void ruleOnMissingCategoryIs404() throws Exception {
+    @SneakyThrows
+    void ruleOnMissingCategoryIs404() {
         when(categorization.createRule(any())).thenThrow(new CategorizationNotFoundException("Category", CATEGORY));
 
         mvc.perform(post("/api/rules").contentType(MediaType.APPLICATION_JSON).content(RULE))
@@ -173,7 +184,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void listsRulesInEvaluationOrder() throws Exception {
+    @SneakyThrows
+    void listsRulesInEvaluationOrder() {
         Category category = Category.builder().name("Fake shopping").kind(CategoryKind.STANDARD).build();
         Rule first = Rule.builder().name("Fake first").priority(5).category(category).build()
                 .addCondition(RuleField.LABEL, RuleOperator.CONTAINS, "FAKE SHOP");
@@ -190,7 +202,8 @@ class CategorizationControllersTest {
     }
 
     @Test
-    void listsCategories() throws Exception {
+    @SneakyThrows
+    void listsCategories() {
         UUID parent = UUID.fromString("00000000-0000-7000-8000-000000000004");
         when(categories.findAllSummaries()).thenReturn(List.of(
                 new CategorySummary(parent, "Fake parent", CategoryKind.STANDARD, null),
