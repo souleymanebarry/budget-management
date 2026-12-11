@@ -1,0 +1,80 @@
+package com.barry.budgetmanagement;
+
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
+import java.time.Clock;
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.jdbc.Sql;
+
+/**
+ * Common setup of the integration tests ({@code *IT}, run by failsafe during {@code verify}).
+ *
+ * <p>Every IT extends this class and adds no configuration of its own: an identical configuration lets Spring
+ * reuse a single context (one application startup and one Liquibase run for the whole suite).
+ * <ul>
+ *     <li><b>Schema</b>: the production Liquibase changelog, so that the real migrations are tested.</li>
+ *     <li><b>Data</b>: {@code scripts/data-it.sql}, reloaded before each test. Invented data only.</li>
+ *     <li><b>PostgreSQL</b>: Testcontainers, same image as compose.yaml ({@link TestcontainersConfiguration}).</li>
+ *     <li><b>Enable Banking</b>: faked by {@link #BANK}, a WireMock server started once and reset before
+ *     each test.</li>
+ *     <li><b>Time</b>: {@link #CLOCK}, set back to {@link #NOW} before each test; a test may move it.</li>
+ * </ul>
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles({"test", "it"})
+@Import({TestcontainersConfiguration.class, AbstractIntegrationTest.ClockConfiguration.class})
+@Sql(scripts = "classpath:scripts/data-it.sql")
+public abstract class AbstractIntegrationTest {
+
+    /**
+     * Default current time: Wednesday 2030-03-13, 10:00 UTC, the week after the reference week of the dataset.
+     */
+    protected static final Instant NOW = Instant.parse("2030-03-13T10:00:00Z");
+
+    /**
+     * Application clock, shared by all the tests of the suite.
+     */
+    protected static final MutableClock CLOCK = new MutableClock(NOW);
+
+    /**
+     * Fake Enable Banking API. Started once for the whole test JVM, like the context that points to it.
+     */
+    protected static final WireMockServer BANK = new WireMockServer(wireMockConfig().dynamicPort());
+
+    static {
+        BANK.start();
+    }
+
+    @DynamicPropertySource
+    static void bankUrl(DynamicPropertyRegistry registry) {
+        registry.add("enable-banking.api-base-url", BANK::baseUrl);
+    }
+
+    @BeforeEach
+    void resetSharedState() {
+        CLOCK.set(NOW);
+        BANK.resetAll();
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class ClockConfiguration {
+
+        @Bean
+        @Primary
+        Clock testClock() {
+            return CLOCK;
+        }
+    }
+}

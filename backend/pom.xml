@@ -187,6 +187,12 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <!-- Integration tests (*IT) run during verify, after the unit tests (*Test) of surefire.
+                 Executions and classes directory come from the Spring Boot parent. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
