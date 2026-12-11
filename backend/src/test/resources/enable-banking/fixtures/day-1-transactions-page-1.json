@@ -1,0 +1,98 @@
+{
+  "transactions": [
+    {
+      "entry_reference": "FKREF0000001",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "34.90"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-12",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE MARKET 11.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000002",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.50"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-13",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE BAKERY 12.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000003",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.50"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-13",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE BAKERY 12.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    }
+  ],
+  "continuation_key": "fake-continuation-key-day-1"
+}

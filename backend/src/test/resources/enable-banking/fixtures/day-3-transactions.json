@@ -1,0 +1,254 @@
+{
+  "transactions": [
+    {
+      "entry_reference": "FKREF0000002",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.50"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-13",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE BAKERY 12.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000003",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.50"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-13",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE BAKERY 12.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000004",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "650.00"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-14",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "PRELEVEMENT DE FAKE LANDLORD",
+        "LOYER MARS 0000000001"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000005",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "1800.00"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2030-03-15",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "VIREMENT DE FAKE EMPLOYER",
+        "SALAIRE MARS"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000006",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "27.80"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-17",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE MARKET 16.03.30",
+        "CARTE NUMERO 000",
+        "FAKE MARKET CITY"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": "FKREF0000007",
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.00"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2030-03-17",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE KIOSK 16.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": null,
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "300.00"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "OTHR",
+      "booking_date": "2030-03-25",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "VIREMENT POUR FAKE SAVINGS",
+        "VIREMENT PERMANENT"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    },
+    {
+      "entry_reference": null,
+      "merchant_category_code": null,
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "9.99"
+      },
+      "creditor": null,
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": null,
+      "debtor_account": null,
+      "debtor_agent": null,
+      "bank_transaction_code": null,
+      "credit_debit_indicator": "DBIT",
+      "status": "PDNG",
+      "booking_date": "2030-03-18",
+      "value_date": null,
+      "transaction_date": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "remittance_information": [
+        "ACHAT CB FAKE STREAMING 18.03.30",
+        "CARTE NUMERO 000"
+      ],
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "exchange_rate": null,
+      "note": null,
+      "transaction_id": null
+    }
+  ],
+  "continuation_key": null
+}
