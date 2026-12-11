@@ -1,0 +1,15 @@
+{
+  "balances": [
+    {
+      "name": "Solde prévisionnel",
+      "balance_amount": {
+        "currency": "EUR",
+        "amount": "2345.67"
+      },
+      "balance_type": "XPCD",
+      "last_change_date_time": null,
+      "reference_date": null,
+      "last_committed_transaction": null
+    }
+  ]
+}
