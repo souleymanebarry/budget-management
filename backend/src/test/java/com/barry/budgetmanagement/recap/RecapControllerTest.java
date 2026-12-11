@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -36,7 +37,8 @@ class RecapControllerTest {
     WeeklyRecapService recaps;
 
     @Test
-    void previewsTheLastCompleteWeekByDefault() throws Exception {
+    @SneakyThrows
+    void previewsTheLastCompleteWeekByDefault() {
         when(recaps.previous()).thenReturn(WEEK);
         when(recaps.of(WEEK)).thenReturn(recap());
 
@@ -51,7 +53,8 @@ class RecapControllerTest {
     }
 
     @Test
-    void previewsTheGivenWeek() throws Exception {
+    @SneakyThrows
+    void previewsTheGivenWeek() {
         when(recaps.of(WEEK)).thenReturn(recap());
 
         mvc.perform(get("/api/recaps/weekly").param("week", "2030-03-04"))
@@ -61,7 +64,8 @@ class RecapControllerTest {
     }
 
     @Test
-    void weekNotStartingOnAMondayIs400ProblemDetail() throws Exception {
+    @SneakyThrows
+    void weekNotStartingOnAMondayIs400ProblemDetail() {
         mvc.perform(get("/api/recaps/weekly").param("week", "2030-03-05"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
@@ -73,7 +77,8 @@ class RecapControllerTest {
     }
 
     @Test
-    void sendsTheRecapAndReturnsIt() throws Exception {
+    @SneakyThrows
+    void sendsTheRecapAndReturnsIt() {
         when(recaps.previous()).thenReturn(WEEK);
         when(recaps.send(WEEK)).thenReturn(recap());
 
@@ -85,7 +90,8 @@ class RecapControllerTest {
     }
 
     @Test
-    void mailServerFailureIs503ProblemDetail() throws Exception {
+    @SneakyThrows
+    void mailServerFailureIs503ProblemDetail() {
         when(recaps.send(any())).thenThrow(new MailSendException("connection refused"));
 
         mvc.perform(post("/api/recaps/weekly/send").param("week", "2030-03-04"))

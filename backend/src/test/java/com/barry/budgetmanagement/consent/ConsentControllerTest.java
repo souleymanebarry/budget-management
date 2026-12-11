@@ -15,6 +15,7 @@ import com.barry.budgetmanagement.bank.BankUnavailableException;
 import com.barry.budgetmanagement.consent.ConsentService.ConsentResult;
 import java.net.URI;
 import java.time.Instant;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -33,7 +34,8 @@ class ConsentControllerTest {
     ConsentService service;
 
     @Test
-    void startRedirectsToBank() throws Exception {
+    @SneakyThrows
+    void startRedirectsToBank() {
         when(service.start()).thenReturn(URI.create("https://bank.example.test/consent"));
 
         mvc.perform(get("/api/consents/start"))
@@ -42,14 +44,16 @@ class ConsentControllerTest {
     }
 
     @Test
-    void startReportsUnreachableBank() throws Exception {
+    @SneakyThrows
+    void startReportsUnreachableBank() {
         when(service.start()).thenThrow(new BankUnavailableException("fake outage", null));
 
         mvc.perform(get("/api/consents/start")).andExpect(status().isServiceUnavailable());
     }
 
     @Test
-    void callbackRecordsConsent() throws Exception {
+    @SneakyThrows
+    void callbackRecordsConsent() {
         when(service.complete("fake-code", "fake-state"))
                 .thenReturn(new ConsentResult(Instant.parse("2030-07-14T09:59:00Z"), 1));
 
@@ -60,7 +64,8 @@ class ConsentControllerTest {
     }
 
     @Test
-    void callbackShowsPluralAndParisDate() throws Exception {
+    @SneakyThrows
+    void callbackShowsPluralAndParisDate() {
         // 23:30 UTC is already the next day in Paris.
         when(service.complete("fake-code", "fake-state"))
                 .thenReturn(new ConsentResult(Instant.parse("2030-07-14T23:30:00Z"), 2));
@@ -71,7 +76,8 @@ class ConsentControllerTest {
     }
 
     @Test
-    void callbackFallsBackToFrenchForOtherLanguages() throws Exception {
+    @SneakyThrows
+    void callbackFallsBackToFrenchForOtherLanguages() {
         when(service.complete("fake-code", "fake-state"))
                 .thenReturn(new ConsentResult(Instant.parse("2030-07-14T09:59:00Z"), 0));
 
@@ -82,7 +88,8 @@ class ConsentControllerTest {
     }
 
     @Test
-    void callbackReportsRefusalAtBankWithoutCompleting() throws Exception {
+    @SneakyThrows
+    void callbackReportsRefusalAtBankWithoutCompleting() {
         mvc.perform(get("/callback").param("error", "access_denied").param("state", "fake-state"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string("Consentement refusé ou annulé à la banque."
@@ -92,7 +99,8 @@ class ConsentControllerTest {
     }
 
     @Test
-    void callbackRejectsInvalidState() throws Exception {
+    @SneakyThrows
+    void callbackRejectsInvalidState() {
         when(service.complete("fake-code", "fake-state")).thenThrow(new InvalidConsentStateException());
 
         mvc.perform(get("/callback").param("code", "fake-code").param("state", "fake-state"))
@@ -100,7 +108,8 @@ class ConsentControllerTest {
     }
 
     @Test
-    void callbackReportsRefusedCode() throws Exception {
+    @SneakyThrows
+    void callbackReportsRefusedCode() {
         when(service.complete("fake-code", "fake-state")).thenThrow(new BankRejectedException("fake refusal", null));
 
         mvc.perform(get("/callback").param("code", "fake-code").param("state", "fake-state"))

@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -33,7 +35,8 @@ class SyncControllerTest {
     SyncRunRepository runs;
 
     @Test
-    void refreshReturnsStateOfEachSync() throws Exception {
+    @SneakyThrows
+    void refreshReturnsStateOfEachSync() {
         SyncRun run = mock(SyncRun.class);
         when(run.getId()).thenReturn(UUID.fromString("00000000-0000-7000-8000-000000000001"));
         when(run.getStatus()).thenReturn(SyncStatus.SUCCESS);
@@ -53,7 +56,8 @@ class SyncControllerTest {
     }
 
     @Test
-    void refreshReportsSyncAlreadyRunning() throws Exception {
+    @SneakyThrows
+    void refreshReportsSyncAlreadyRunning() {
         when(service.syncAll(SyncTrigger.MANUAL)).thenReturn(new SyncOutcome(List.of(), 1));
 
         mvc.perform(post("/api/sync"))
@@ -62,14 +66,16 @@ class SyncControllerTest {
     }
 
     @Test
-    void refreshWithoutAccountIsNotAConflict() throws Exception {
+    @SneakyThrows
+    void refreshWithoutAccountIsNotAConflict() {
         when(service.syncAll(SyncTrigger.MANUAL)).thenReturn(new SyncOutcome(List.of(), 0));
 
         mvc.perform(post("/api/sync")).andExpect(status().isOk());
     }
 
     @Test
-    void syncsGivesLastSuccessPerAccountAndRecentRuns() throws Exception {
+    @SneakyThrows
+    void syncsGivesLastSuccessPerAccountAndRecentRuns() {
         UUID account = UUID.fromString("00000000-0000-7000-8000-000000000002");
         SyncRun run = mock(SyncRun.class);
         when(run.getStatus()).thenReturn(SyncStatus.FAILED);

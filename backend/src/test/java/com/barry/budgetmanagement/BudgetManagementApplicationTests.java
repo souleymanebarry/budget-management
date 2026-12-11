@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,7 +39,8 @@ class BudgetManagementApplicationTests {
     }
 
     @Test
-    void openApiIsOffByDefault() throws Exception {
+    @SneakyThrows
+    void openApiIsOffByDefault() {
         // It describes the whole API: only the "local" profile turns it on.
         mvc.perform(get("/v3/api-docs")).andExpect(status().isNotFound());
         mvc.perform(get("/swagger-ui.html")).andExpect(status().isNotFound());

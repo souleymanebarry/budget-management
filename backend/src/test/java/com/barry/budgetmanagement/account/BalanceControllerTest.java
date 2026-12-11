@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -33,7 +34,8 @@ class BalanceControllerTest {
     BalanceRepository balances;
 
     @Test
-    void listsLatestBalanceOfAccountsThatHaveOne() throws Exception {
+    @SneakyThrows
+    void listsLatestBalanceOfAccountsThatHaveOne() {
         Account withBalance = account("00000000-0000-7000-8000-000000000001");
         Account withoutBalance = account("00000000-0000-7000-8000-000000000002");
         Balance balance = mock(Balance.class);
