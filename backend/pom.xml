@@ -11,21 +11,16 @@
 
     <groupId>com.barry</groupId>
     <artifactId>budget-management</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <!-- No -SNAPSHOT: nothing is published to a Maven repository. A release is a git tag vX.Y.Z on main. -->
+    <version>0.1.0</version>
     <name>budget-management</name>
-    <description>budget-management</description>
-    <url/>
-    <licenses>
-        <license/>
-    </licenses>
-    <developers>
-        <developer/>
-    </developers>
+    <description>Personal budget tracking: bank sync, categorization and spending alerts</description>
+    <url>https://github.com/souleymanebarry/budget-management</url>
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <connection>scm:git:https://github.com/souleymanebarry/budget-management.git</connection>
+        <developerConnection>scm:git:https://github.com/souleymanebarry/budget-management.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/souleymanebarry/budget-management</url>
     </scm>
     <properties>
         <java.version>25</java.version>
