@@ -89,3 +89,5 @@ Aucune donnée bancaire réelle dans le code, les tests ou les logs : fixtures i
 - [Contexte et roadmap](docs/Suivi%20des%20transactions%20bancaires%20contexte%20et%20roadmap.md)
 - [Résultats du spike Enable Banking](docs/SPIKE-RESULTATS.md)
 - [Procédure de démarrage du dépôt](docs/PROCEDURE-DEMARRAGE.md)
+- [Stratégie de tests et de sauvegarde](docs/STRATEGIE-TESTS-SAUVEGARDE.md)
+- [Procédure de version](docs/PROCEDURE-VERSION.md)
