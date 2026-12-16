@@ -91,3 +91,4 @@ Aucune donnée bancaire réelle dans le code, les tests ou les logs : fixtures i
 - [Procédure de démarrage du dépôt](docs/PROCEDURE-DEMARRAGE.md)
 - [Stratégie de tests et de sauvegarde](docs/STRATEGIE-TESTS-SAUVEGARDE.md)
 - [Procédure de version](docs/PROCEDURE-VERSION.md)
+- [Création et sécurisation du compte AWS](docs/PROCEDURE-COMPTE-AWS.md)
