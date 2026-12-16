@@ -14,8 +14,11 @@ Masquer les informations personnelles sur toute capture d'écran partagée.
   du compte). Ne pas cliquer sur « Mettre à niveau le plan » avant d'en avoir besoin.
 - **Un seul compte** : pas d'AWS Organizations ni d'IAM Identity Center. Rejoindre Organizations fait passer le compte
   en Paid plan et fait perdre les crédits du Free Tier.
-- **Région** : Paris (`eu-west-3`) pour les ressources ; le sélecteur n'apparaît que dans les services régionaux
-  (EC2, S3…). IAM, la facturation et AWS Budgets sont globaux.
+- **Région** : Stockholm (`eu-north-1`), **imposée par le projet**. La nouvelle inscription fixe la région du projet
+  selon le pays de l'adresse (seules Ohio, Stockholm et Sydney sont proposées) et y héberge toutes les ressources
+  régionales ; Paris n'est pas possible. Données dans l'UE, environ 30 ms de latence en plus depuis la France.
+  La région du projet est visible dans « Paramètres AWS » → Projects → Additional info. IAM, la facturation et
+  AWS Budgets sont globaux.
 
 ## Le modèle de la nouvelle inscription AWS
 
