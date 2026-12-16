@@ -2,7 +2,7 @@
 
 Projet personnel de TOTO · Document de cadrage · Mis à jour le 30 novembre 2026
 
-> **En bref** : une appli web personnelle qui récupère mes transactions La Banque Postale via Enable Banking, les catégorise et m’alerte par email et notification. Spring Boot et Angular PWA, hébergée sur une seule instance AWS à Paris décrite en Terraform, pour 10 à 15 € par mois.
+> **En bref** : une appli web personnelle qui récupère mes transactions La Banque Postale via Enable Banking, les catégorise et m’alerte par email et notification. Spring Boot et Angular PWA, hébergée sur une seule instance AWS à Stockholm décrite en Terraform, pour 10 à 15 € par mois.
 
 ### Décisions clés
 
@@ -10,7 +10,7 @@ Projet personnel de TOTO · Document de cadrage · Mis à jour le 30 novembre 20
 | --- | --- |
 | Accès bancaire | Enable Banking, mode restreint gratuit |
 | Stack | Spring Boot 4, Maven, PostgreSQL, Angular PWA |
-| Hébergement | AWS Paris, une instance EC2 t4g.small, Terraform |
+| Hébergement | AWS Stockholm, une instance EC2 t4g.small, Terraform |
 | Secrets | Parameter Store |
 | Nom de domaine | Acheté et géré via AWS Route 53 |
 | Authentification | Passkeys via Spring Security, sur téléphone et ordinateur, avec codes de secours |
@@ -82,7 +82,7 @@ Usage strictement personnel : un seul utilisateur, deux appareils (téléphone A
 
 &#91;image: image.png\]
 
-&#91;embedded content: architecture détaillée · AWS Paris, une instance EC2\]
+&#91;embedded content: architecture détaillée · AWS Stockholm, une instance EC2\]
 
 Le backend Spring Boot est le seul composant qui parle à Enable Banking ; vos appareils n’atteignent que CloudFront et l’API en HTTPS.
 
@@ -91,14 +91,14 @@ Le backend Spring Boot est le seul composant qui parle à Enable Banking ; vos a
 - **Front** : Angular en PWA, pour couvrir Android et ordinateur avec une seule base de code.
 - **Traitement** : tâche planifiée Spring, une à quelques synchronisations par jour. Pas de système de messagerie ni de Spring Batch à ce stade : les volumes sont minuscules. Le code est structuré en événements internes pour pouvoir ajouter un broker plus tard.
 - **Fiabilité des synchronisations** : rejouables sans doublon (déduplication par identifiant de transaction fourni par la banque), avec l’état de chaque synchronisation (réussie ou échouée) conservé en base.
-- **Hébergement** : AWS, région Paris, sur une seule instance EC2 qui tourne en continu (détail dans « Déploiement sur AWS » ci-dessous). Le planificateur de Spring fonctionne donc tel quel.
+- **Hébergement** : AWS, région Stockholm (`eu-north-1`, imposée par le compte de projet AWS, voir `PROCEDURE-COMPTE-AWS.md`), sur une seule instance EC2 qui tourne en continu (détail dans « Déploiement sur AWS » ci-dessous). Le planificateur de Spring fonctionne donc tel quel.
 - **Secrets** : AWS Systems Manager Parameter Store (paramètres chiffrés), plutôt que Vault, trop lourd à héberger et maintenir pour un projet solo.
 - **Abstraction bancaire** : un format interne de transaction indépendant de la banque, avec un adaptateur par banque, pour que l’ajout d’une banque ne touche pas au reste de l’application.
 - **Principe de mise en ligne** : développer et tester en local, ne mettre en ligne qu’avec l’authentification en place.
 
 ### Déploiement sur AWS
 
-**Choix retenu** : une seule instance EC2 en région Paris, plutôt qu’une architecture serverless (une base PostgreSQL managée sortirait du budget). Motivation : apprendre AWS pour un coût maîtrisé.
+**Choix retenu** : une seule instance EC2 en région Stockholm, plutôt qu’une architecture serverless (une base PostgreSQL managée sortirait du budget). Motivation : apprendre AWS pour un coût maîtrisé.
 
 - **Infrastructure en code** : Terraform. Toute l’infrastructure est décrite en code, versionnée, et peut être détruite puis recréée en une commande. L’état Terraform est stocké dans un bucket S3 dédié.
 - **Instance** : EC2 Graviton (ARM), t4g.small avec 2 Go de mémoire, nécessaires pour faire tourner Spring Boot et PostgreSQL ensemble. JVM réglée au plus juste.
@@ -116,7 +116,7 @@ Le backend Spring Boot est le seul composant qui parle à Enable Banking ; vos a
 - **Sécurité du compte AWS** : double authentification sur le compte racine, qui n’est jamais utilisé au quotidien ; un utilisateur dédié avec double authentification pour le travail courant.
 - **Code et intégration continue** : dépôt GitHub privé, GitHub Actions pour le build, les tests et le déploiement Terraform.
 
-**Budget** : environ 10 à 15 € par mois. La t4g.small coûte environ 13,72 $ par mois à la demande à Paris, moins avec un engagement d’un an ; s’y ajoutent le disque, l’adresse IPv4 publique et quelques centimes pour S3, SES et CloudWatch, plus le prix annuel du domaine et un petit coût mensuel pour la zone DNS. Un compte AWS créé aujourd’hui reçoit jusqu’à 200 $ de crédits utilisables pendant 6 mois.
+**Budget** : environ 10 à 15 € par mois. La t4g.small coûte environ 13 $ par mois à la demande, moins avec un engagement d’un an ; s’y ajoutent le disque, l’adresse IPv4 publique et quelques centimes pour S3, SES et CloudWatch, plus le prix annuel du domaine et un petit coût mensuel pour la zone DNS. Un compte AWS créé aujourd’hui reçoit jusqu’à 200 $ de crédits utilisables pendant 6 mois.
 
 **Limite assumée** : une seule machine signifie pas de haute disponibilité. Une panne interrompt l’application et les alertes, mais Terraform et les sauvegardes permettent de tout reconstruire.
 
@@ -189,7 +189,7 @@ GitHub Actions construit, teste et déploie sans Kubernetes : Docker Compose suf
 
 - **Authentification de l’application** : passkeys, une par appareil (téléphone et ordinateur), gérées directement par Spring Security (support WebAuthn natif), sans service externe. Cognito reste une piste d’apprentissage optionnelle, branchable plus tard via OpenID Connect. Pas de procédure de type « mot de passe oublié par email », qui contournerait les passkeys.
 - **Récupération** : toujours au moins deux passkeys actives. En complément, une série de codes de secours à usage unique, conservés hors ligne (imprimés ou dans un gestionnaire de mots de passe).
-- **Secrets et données** : secrets dans le service géré AWS, base chiffrée, données hébergées dans la région Paris.
+- **Secrets et données** : secrets dans le service géré AWS, base chiffrée, données hébergées dans l'UE (région Stockholm).
 - **RGPD** : usage strictement personnel, contrainte légère. À reconsidérer si d’autres personnes utilisaient l’application.
 
 ## 8. Roadmap
@@ -200,7 +200,7 @@ Base de calcul : 2 h par jour, 5 jours par semaine, soit environ 10 h par semain
 | --- | --- | --- |
 | 0. Spike | 1 semaine | Compte Enable Banking, liaison du compte, lecture des données brutes de La Banque Postale |
 | 1a. Socle local | 3 à 4 semaines | Modèle de données, adaptateur La Banque Postale, synchronisation sans doublon, catégorisation par règles. Premier récap par email possible. |
-| 1b. Interface et mise en ligne | 4 à 5 semaines | PWA Angular, infrastructure AWS Paris en Terraform (EC2, S3 et CloudFront, sauvegardes, surveillance), passkeys, secrets |
+| 1b. Interface et mise en ligne | 4 à 5 semaines | PWA Angular, infrastructure AWS Stockholm en Terraform (EC2, S3 et CloudFront, sauvegardes, surveillance), passkeys, secrets |
 | 2. Alertes | 3 à 4 semaines | Récap hebdomadaire, budgets à 80 %, email puis notification push |
 | 3. Analyses | 3 à 4 semaines | Abonnements, charges fixes, dépenses inhabituelles |
 | 4. Extension | À planifier | Plusieurs comptes, puis plusieurs banques |

@@ -55,7 +55,7 @@ Java 25, Spring Boot 4.2, Maven (wrapper fourni). Config dans `backend/src/main/
   pour pouvoir ajouter un broker plus tard.
 - **Abstraction bancaire** : format interne de transaction indépendant de la banque, **un adaptateur par banque**.
   L'ajout d'une banque ne doit rien toucher hors de son adaptateur.
-- **Hébergement** : AWS Paris, une seule EC2 t4g.small (ARM, 2 Go) avec Docker Compose (backend + PostgreSQL),
+- **Hébergement** : AWS Stockholm (`eu-north-1`, région imposée par le compte de projet), une seule EC2 t4g.small (ARM, 2 Go) avec Docker Compose (backend + PostgreSQL),
   reverse proxy Nginx (Let's Encrypt via Certbot), aucun port SSH (Session Manager). Infra 100 % Terraform, état dans S3.
 - **Secrets** : en local `enable-banking.properties` et `.env` ; en production AWS SSM Parameter Store, lu via le rôle IAM
   de l'instance. Jamais de secret dans le code ni dans le dépôt.
@@ -79,7 +79,7 @@ Java 25, Spring Boot 4.2, Maven (wrapper fourni). Config dans `backend/src/main/
 | Authentification | Spring Security WebAuthn (passkeys) |
 | Front | Angular PWA, Web Push avec clés VAPID |
 | Déploiement | Docker, Docker Compose, Nginx + Certbot, images sur GHCR |
-| Infra | Terraform, AWS Paris (EC2, S3, CloudFront, Route 53, SES, CloudWatch, Parameter Store) |
+| Infra | Terraform, AWS Stockholm (EC2, S3, CloudFront, Route 53, SES, CloudWatch, Parameter Store) |
 | CI/CD | GitHub Actions, accès AWS par OIDC (aucune clé AWS dans GitHub) |
 
 ## Modèle de données (principes)

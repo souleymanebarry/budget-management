@@ -37,7 +37,7 @@ Le détail est suivi dans les [milestones et tickets GitHub](../../milestones).
 | Persistance | PostgreSQL, Spring Data JPA, Liquibase |
 | Tests | JUnit 5, Testcontainers, WireMock |
 | Front | Angular (PWA), Web Push |
-| Infra | AWS Paris (EC2, S3, CloudFront, SES…), Terraform, Docker Compose |
+| Infra | AWS Stockholm (EC2, S3, CloudFront, SES…), Terraform, Docker Compose |
 | CI/CD | GitHub Actions, images sur GHCR |
 
 ## Structure du dépôt
